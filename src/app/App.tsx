@@ -985,8 +985,8 @@ export default function App() {
       }`}
     >
 
-      {/* Marca d'água de fundo com o logo oficial da escola (oculta na página ADM) */}
-      {activeTab !== 'admin' && (
+      {/* Marca d'água de fundo com o logo oficial da escola (oculta na página ADM e na página de Sugestões) */}
+      {activeTab !== 'admin' && activeTab !== 'sugestoes' && (
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
