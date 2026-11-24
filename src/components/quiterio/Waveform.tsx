@@ -16,12 +16,13 @@ export function Waveform({ active, analyser }: { active: boolean; analyser: Anal
       });
       raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    if (active) raf = requestAnimationFrame(tick);
+    else bars.forEach(bar => { bar.style.transform = 'scaleY(0.08)'; });
     return () => cancelAnimationFrame(raf);
   }, [active, analyser]);
   return (
     <div ref={ref} className="flex h-10 items-center gap-1" aria-hidden>
-      {Array.from({ length: 18 }).map((_, i) => <span key={i} className="h-full w-1.5 origin-center rounded-full bg-accent transition-transform duration-75" />)}
+      {Array.from({ length: 18 }).map((_, i) => <span key={i} className="h-full w-1.5 origin-center rounded-full bg-primary transition-transform duration-75" />)}
     </div>
   );
 }

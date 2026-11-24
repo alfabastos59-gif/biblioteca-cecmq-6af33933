@@ -11,6 +11,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Sistema de gerenciamento da Biblioteca Maria Quitéria: autores, catálogo de livros, empréstimos e portal do leitor." },
       { property: "og:title", content: "Biblioteca Maria Quitéria" },
       { property: "og:description", content: "Catálogo de livros, autores, empréstimos e portal do leitor." },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary_large_image' },
     ],
   }),
   component: () => (

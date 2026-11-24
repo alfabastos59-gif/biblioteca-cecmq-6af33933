@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import quiterioVideo from "@/assets/quiterio_square.mp4.asset.json";
 
 export type QuiterioState = "standby" | "listening" | "processing" | "speaking";
@@ -19,6 +19,7 @@ export function QuiterioAvatar({
 }: QuiterioAvatarProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const ringRef = useRef<HTMLDivElement | null>(null);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const video = videoRef.current;
@@ -87,7 +88,7 @@ export function QuiterioAvatar({
         <motion.div
           aria-hidden
           className="absolute -inset-2 rounded-full border-2 border-accent/35"
-          animate={{ scale: [1, 1.03, 1], opacity: [0.35, 0.6, 0.35] }}
+          animate={reducedMotion ? {} : { scale: [1, 1.03, 1], opacity: [0.35, 0.6, 0.35] }}
           transition={{ repeat: Infinity, duration: 3.6, ease: "easeInOut" }}
         />
       )}
@@ -98,13 +99,13 @@ export function QuiterioAvatar({
           <motion.div
             aria-hidden
             className="absolute -inset-3 rounded-full border-4 border-primary/75"
-            animate={{ scale: [1, 1.09, 1], opacity: [0.9, 0.25, 0.9] }}
+            animate={reducedMotion ? {} : { scale: [1, 1.09, 1], opacity: [0.9, 0.25, 0.9] }}
             transition={{ repeat: Infinity, duration: 1.4, ease: "easeInOut" }}
           />
           <motion.div
             aria-hidden
             className="absolute -inset-6 rounded-full border-2 border-primary/40"
-            animate={{ scale: [0.96, 1.12, 0.96], opacity: [0.55, 0.1, 0.55] }}
+            animate={reducedMotion ? {} : { scale: [0.96, 1.12, 0.96], opacity: [0.55, 0.1, 0.55] }}
             transition={{ repeat: Infinity, duration: 1.4, ease: "easeInOut", delay: 0.25 }}
           />
         </>
@@ -122,7 +123,7 @@ export function QuiterioAvatar({
       {/* Sombra de chão */}
       <motion.div
         aria-hidden
-        animate={{
+        animate={reducedMotion ? {} : {
           scaleX: state === "speaking" ? [1, 0.88, 1] : state === "listening" ? [1, 0.94, 1] : [1, 0.96, 1],
           opacity: state === "speaking" ? [0.6, 0.35, 0.6] : [0.45, 0.35, 0.45],
         }}
@@ -137,7 +138,7 @@ export function QuiterioAvatar({
       {/* Moldura redonda do Quitério com animação distinta por estado */}
       <motion.div
         animate={
-          state === "speaking"
+          reducedMotion ? {} : state === "speaking"
             ? { y: [0, -5, 0], scale: [1, 1.025, 1], rotate: [0, -1, 1, 0] }
             : state === "listening"
               ? { y: [0, -3, 0], scale: [1, 1.03, 1], rotate: [0, 2.5, 0] }
