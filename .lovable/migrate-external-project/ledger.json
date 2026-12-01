@@ -1,1 +1,97 @@
-{"scope":"Transfer only Quitério voice features, not the application database or authentication","capabilities":[{"capability":"TTS Fish Audio","source":"quiterio.zip src/routes/api/tts.ts","outcome":"adapt","status":"verified","next_action":"Publish for production; live MP3 response and UI playback verified, native fallback exercised with speech event stub"},{"capability":"Audio-driven avatar and waveform","source":"quiterio.zip src/components/quiterio","outcome":"adapt","status":"verified","next_action":"None; live video playing with energy-adjusted playbackRate and desktop/mobile checked"},{"capability":"Speech recognition","source":"quiterio.zip src/routes/index.tsx","outcome":"adapt","status":"verification_pending","next_action":"Test actual speech on user device; sandbox microphone returned audio-capture, recognition callbacks verified by unit test"},{"capability":"Library catalogue and student session","source":"current library","outcome":"preserve","status":"unchanged","next_action":"None; original catalogue recommendations read back through UI"}]}
+{
+  "scope": "Transfer only Quitério voice features, not the application database or authentication",
+  "capabilities": [
+    {
+      "capability": "TTS Fish Audio",
+      "source": "quiterio.zip src/routes/api/tts.ts",
+      "outcome": "adapt",
+      "status": "verified",
+      "next_action": "Publish for production; live MP3 response and UI playback verified, native fallback exercised with speech event stub"
+    },
+    {
+      "capability": "Audio-driven avatar and waveform",
+      "source": "quiterio.zip src/components/quiterio",
+      "outcome": "adapt",
+      "status": "verified",
+      "next_action": "None; live video playing with energy-adjusted playbackRate and desktop/mobile checked"
+    },
+    {
+      "capability": "Speech recognition",
+      "source": "quiterio.zip src/routes/index.tsx",
+      "outcome": "adapt",
+      "status": "verification_pending",
+      "next_action": "Test actual speech on user device; sandbox microphone returned audio-capture, recognition callbacks verified by unit test"
+    },
+    {
+      "capability": "Library catalogue and student session",
+      "source": "current library",
+      "outcome": "preserve",
+      "status": "unchanged",
+      "next_action": "None; original catalogue recommendations read back through UI"
+    }
+  ],
+  "game_2d": {
+    "scope": "Replace only the Missão Quitério game; preserve library data, identity and voice",
+    "source": "Quiterio-Gatinho-Completo.zip / jogo-2d-fonte",
+    "capabilities": [
+      {
+        "capability": "2D engine and seven phases",
+        "source": "uploaded 2D game",
+        "outcome": "adapt",
+        "status": "verified",
+        "next_action": "All seven phases entered through UI; movement, jump, pause and touch lane movement verified."
+      },
+      {
+        "capability": "2D sprites and sound",
+        "source": "uploaded 2D game",
+        "outcome": "adapt",
+        "status": "verified",
+        "next_action": "55 CDN media pointers imported; sprite rendering, audio initialization and mute verified."
+      },
+      {
+        "capability": "2D quizzes and bonuses",
+        "source": "uploaded 2D game",
+        "outcome": "adapt",
+        "status": "verified",
+        "next_action": "Real catalogue quiz completed, bonus earned, progress read back after reopening; nine tests passed."
+      },
+      {
+        "capability": "Current catalogue and loans",
+        "source": "current library",
+        "outcome": "preserve",
+        "status": "verified",
+        "next_action": "Live catalogue remains unchanged; returned book appears in game; private loan ownership projections tested."
+      },
+      {
+        "capability": "Student identification",
+        "source": "current library",
+        "outcome": "preserve",
+        "status": "verified",
+        "next_action": "Invalid code rejected; current student identified from library code; archived student data excluded."
+      },
+      {
+        "capability": "Existing scores and ranking",
+        "source": "current library",
+        "outcome": "preserve",
+        "status": "verified",
+        "next_action": "Answer recorded and current student read back through Ranking UI; previous local score records retained."
+      },
+      {
+        "capability": "Voice assistant",
+        "source": "current library",
+        "outcome": "preserve",
+        "status": "verified",
+        "next_action": "Voice implementation untouched; speech and microphone lifecycle regression tests passed."
+      }
+    ],
+    "cutover": {
+      "status": "not_published",
+      "next_action": "Publish updated app when requested."
+    },
+    "records": {
+      "outcome": "preserve",
+      "status": "unchanged",
+      "next_action": "Existing library remains on its current data client; archived DATA not imported."
+    }
+  }
+}

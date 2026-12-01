@@ -32,3 +32,78 @@
 .quiterio-window { box-shadow: var(--quiterio-shadow); }
 .quiterio-window [data-streamdown] { overflow-wrap: anywhere; }
 .quiterio-backdrop { background: var(--quiterio-overlay); }
+
+/* Preserved 2D game palette. */
+:root {
+  --mission-visual-0: rgba(255,255,255,.88);
+  --mission-visual-1: #3a2a1a;
+  --mission-visual-2: rgba(30,24,20,.85);
+  --mission-visual-3: #fbeedd;
+  --mission-visual-4: #9bd7f5;
+  --mission-visual-5: rgba(0,0,0,.25);
+  --mission-visual-6: #f08a24;
+  --mission-visual-7: #fff;
+  --mission-visual-8: rgba(0,0,0,.14);
+  --mission-visual-9: rgba(8,14,40,.62);
+  --mission-visual-10: rgba(0,0,0,.5);
+  --mission-visual-11: #10285f;
+  --mission-visual-12: #ff9d1c;
+  --mission-visual-13: #ffc933;
+  --mission-visual-14: #1457c9;
+  --mission-visual-15: radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);
+  --mission-visual-16: #cfe0ff;
+  --mission-visual-17: #0f1a33;
+  --mission-visual-18: #2a3d6b;
+  --mission-visual-19: #ffb300;
+  --mission-visual-20: rgba(255,179,0,.25);
+  --mission-visual-21: #ffd0cc;
+  --mission-visual-22: linear-gradient(#ffa526,#ff7a00);
+  --mission-visual-23: #1a1200;
+  --mission-visual-24: #b9560a;
+  --mission-visual-25: linear-gradient(165deg,#a9ddff 0%,#5db3f6 55%,#79c5ff 100%);
+  --mission-visual-26: #eaf7ff;
+  --mission-visual-27: #2a78cf;
+  --mission-visual-28: rgba(0,50,130,.5);
+  --mission-visual-29: rgba(30,110,200,.35);
+  --mission-visual-30: linear-gradient(120deg,rgba(255,255,255,.55),rgba(255,255,255,0) 45%);
+  --mission-visual-31: #ffd23f;
+  --mission-visual-32: #0c3b7c;
+  --mission-visual-33: linear-gradient(#ff9a1f,#e8590c);
+  --mission-visual-34: #ff8a1f;
+  --mission-visual-35: #7a3a00;
+  --mission-visual-36: #47a6ff;
+  --mission-visual-37: #0b3d8a;
+  --mission-visual-38: #5a3200;
+  --mission-visual-39: #fff1cf;
+  --mission-visual-40: linear-gradient(#f4d98f,#c9974a);
+  --mission-visual-41: rgba(120,70,10,.4);
+  --mission-visual-42: linear-gradient(165deg,#a9ddff,#5db3f6);
+  --mission-visual-43: rgba(0,50,130,.45);
+  --mission-visual-44: linear-gradient(165deg,#bfe6ff,#5db3f6);
+  --mission-visual-45: rgba(0,50,130,.4);
+  --mission-visual-46: rgba(255,255,255,.55);
+  --mission-visual-47: rgba(0,50,130,.35);
+  --mission-visual-48: linear-gradient(#ffe27a,#ff9a1f);
+  --mission-visual-49: linear-gradient(165deg,#c6e9ff,#4fa9f5);
+  --mission-visual-50: linear-gradient(165deg,#ffd27a,#ff8a1f);
+  --mission-visual-51: rgba(120,50,0,.45);
+  --mission-visual-52: #4a1f00;
+  --mission-visual-53: linear-gradient(165deg,#d6f6ff,#38b6e8);
+  --mission-visual-54: rgba(10,18,50,.94);
+  --mission-visual-55: rgba(255,255,255,.18);
+  --mission-visual-56: #7b3fe4;
+  --mission-visual-57: rgba(0,0,0,.3);
+  --mission-visual-58: rgba(8,14,40,.6);
+  --mission-visual-59: rgba(0,0,0,.4);
+  --mission-visual-60: rgba(0,0,0,.15);
+  --mission-visual-61: rgba(14,27,48,.9);
+  --mission-visual-62: rgba(255,255,255,.14);
+  --mission-visual-63: rgba(255,255,255,.08);
+  --mission-visual-64: rgba(255,255,255,.1);
+  --mission-visual-65: linear-gradient(#ffb23a,#ff8a1f);
+  --mission-visual-66: radial-gradient(circle at 35% 30%,#ffc861,#ff8a1f);
+  --mission-visual-67: rgba(14,27,48,.78);
+  --mission-visual-68: rgba(58,36,20,.92);
+  --mission-visual-69: rgba(0,0,0,.35);
+  --mission-visual-70: rgba(78,50,28,.95);
+}

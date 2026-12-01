@@ -12,3 +12,6 @@
 - Keep the existing library data client and schema separate from generated Cloud voice infrastructure so enabling voice never redirects catalogue or student records.
 - Quitério speech and microphone lifecycle lives in a browser-safe hook; cancel requests, recognition, media tracks and playback on close or interruption.
 - Route Fish Audio through the linked connector from `/api/tts`, retaining its model and voice; Web Audio analyses playback for energy-driven video synchronization, while native speech has only approximate animation.
+
+- Run the imported 2D canvas engine in an opaque-origin sandboxed iframe; exchange only the selected student’s game projection and validated progress through source-checked messages, so archived identities and global engine handlers never enter the library runtime.
+- Keep 2D progress local per current student and merge earned points into the existing local ranking; never treat the game bridge as authentication or database authorization.

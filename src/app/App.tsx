@@ -22,7 +22,7 @@ import { toast } from 'sonner';
 import { AuthModal } from './components/AuthModal';
 import { StudentPortalView } from './components/StudentPortalView';
 import { RankingView } from './components/RankingView';
-import { MissaoQuiterioView } from './components/MissaoQuiterioView';
+import { MissaoQuiterioView } from '../features/quiterio-2d/MissaoQuiterio2D';
 import { Footer } from './components/Footer';
 
 const safeSetItem = (key: string, value: string) => {
