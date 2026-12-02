@@ -35,8 +35,8 @@ export const Route = createFileRoute("/api/tts")({
             text,
             reference_id: voice,
             format: "mp3",
-            mp3_bitrate: 128,
-            latency: "balanced",
+            mp3_bitrate: 64,
+            latency: "low",
             normalize: true,
           }),
         });
@@ -44,8 +44,7 @@ export const Route = createFileRoute("/api/tts")({
           return Response.json({ message: "Não foi possível conectar ao Fish Audio." }, { status: 502 });
         }
         if (!resp.ok || !resp.body) {
-          const detail = await resp.json().catch(() => null) as { message?: string; detail?: string } | null;
-          return Response.json({ message: detail?.message || detail?.detail || `Fish Audio indisponível (${resp.status}).` }, { status: resp.ok ? 502 : resp.status, headers: { 'cache-control': 'no-store' } });
+          return Response.json({ message: 'A voz está temporariamente indisponível.' }, { status: 502, headers: { 'cache-control': 'no-store' } });
         }
         return new Response(resp.body, {
           headers: { "content-type": "audio/mpeg", "cache-control": "no-store" },

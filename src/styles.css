@@ -32,6 +32,9 @@
 .quiterio-window { box-shadow: var(--quiterio-shadow); }
 .quiterio-window [data-streamdown] { overflow-wrap: anywhere; }
 .quiterio-backdrop { background: var(--quiterio-overlay); }
+@media (max-height: 650px) {
+  .quiterio-main-avatar { width: 140px; height: 140px; }
+}
 
 /* Preserved 2D game palette. */
 :root {

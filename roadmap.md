@@ -1,4 +1,6 @@
 # Quitério voice integration
+- [x] Apply uploaded Quitério v4 avatar, voice safeguards and knowledge to the existing assistant without replacing live catalogue or game rules.
+- [x] Verify updated answers, speech, cleanup and mobile presentation.
 - [x] Adapt Fish Audio TTS route and native voice fallback.
 - [x] Integrate audio-driven avatar and waveform in current library assistant.
 - [x] Integrate Portuguese speech recognition without changing catalogue access.

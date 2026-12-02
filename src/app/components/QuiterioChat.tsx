@@ -1,174 +1,115 @@
-import { useState, useRef, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { X, Mic, MicOff, Volume2, VolumeX, Square } from "lucide-react";
+import { useState, useRef, useEffect } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { Button } from '@/components/ui/button';
+import { X, Mic, MicOff, Volume2, VolumeX, Square, Send, RotateCcw } from 'lucide-react';
 import { QuiterioAvatar } from '@/components/quiterio/QuiterioAvatar';
 import { Waveform } from '@/components/quiterio/Waveform';
 import { useQuiterioVoice } from '@/hooks/use-quiterio-voice';
-import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
-import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
-import { PromptInput, PromptInputTextarea, PromptInputFooter, PromptInputSubmit } from "@/components/ai-elements/prompt-input";
-import { Shimmer } from "@/components/ai-elements/shimmer";
-import { QuiterioAgentMascot } from "./QuiterioAgentMascot";
-import { DEFAULT_AUTHORS } from "../data/authorsData";
-import { localQuiterioAnswer } from "@/lib/quiterio-local";
-import type { Book } from "../types";
+import { conversarComQuiterio, cleanReply } from '@/lib/quiterio.functions';
+import { DEFAULT_AUTHORS } from '../data/authorsData';
+import { localQuiterioAnswer } from '@/lib/quiterio-local';
+import type { Book } from '../types';
 
-type Msg = { role: "user" | "assistant"; content: string };
-const MODE = "gateway";
-const GREETING = "Oi! Eu sou o **Quitério** 🐱, seu Guia de Leitura. Faça uma Pergunta.";
+type Msg = { role: 'user' | 'assistant'; content: string };
+const GREETING = 'Oi! Eu sou o Quitério, o gatinho da biblioteca. Quer uma dica de livro de aventura, ficção ou um clássico?';
 
 export function QuiterioChat({ books, visible = true }: { books: Book[]; visible?: boolean }) {
+  const conversar = useServerFn(conversarComQuiterio);
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: GREETING }]);
-  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<Msg[]>([{ role: 'assistant', content: GREETING }]);
+  const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [source, setSource] = useState("");
+  const [error, setError] = useState('');
   const requestRef = useRef<AbortController | null>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const voice = useQuiterioVoice(text => { void send(text); });
-  const avatarState = voice.speaking ? 'speaking' : voice.listening ? 'listening' : loading || voice.preparing ? 'processing' : 'standby';
-  useEffect(() => () => { requestRef.current?.abort(); }, []);
-  useEffect(() => { if (open && !loading) textareaRef.current?.focus(); }, [open, loading]);
-  useEffect(() => { if (!visible) close(); }, [visible]);
+  const avatarState = voice.speaking ? 'speaking' : loading || voice.preparing ? 'processing' : voice.listening ? 'listening' : 'standby';
   const close = () => {
-    voice.stop();
-    requestRef.current?.abort(); requestRef.current = null;
-    setOpen(false); setLoading(false); setInput(""); setError(""); setSource("");
-    setMessages([{ role: "assistant", content: GREETING }]);
+    voice.stop(); requestRef.current?.abort(); requestRef.current = null;
+    setOpen(false); setLoading(false); setInput(''); setError('');
+    setMessages([{ role: 'assistant', content: GREETING }]);
   };
+  useEffect(() => () => { requestRef.current?.abort(); }, []);
+  useEffect(() => { if (!visible) close(); }, [visible]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
   const send = async (text: string) => {
     const content = text.trim();
     if (!content || loading || requestRef.current) return;
-    voice.stop();
-    void voice.unlockAudio().catch(() => {});
-    setError(""); setSource(""); setInput(""); setLoading(true);
-    const next: Msg[] = [...messages, { role: "user", content }];
-    setMessages([...next, { role: "assistant", content: "" }]);
+    voice.beginTurn(); void voice.unlockAudio().catch(() => {});
+    setError(''); setInput(''); setLoading(true);
+    const next: Msg[] = [...messages, { role: 'user', content }];
+    setMessages(next);
     const controller = new AbortController(); requestRef.current = controller;
-    let acc = "";
-    const append = (chunk: string) => {
-      if (requestRef.current !== controller) return;
-      acc += chunk;
-      setMessages([...next, { role: "assistant", content: acc }]);
-    };
+    let answer = '';
     try {
-      let response: Response;
-      try {
-        response = await fetch("/api/public/quiterio-chat", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: next.slice(-20), mode: MODE }), signal: controller.signal,
-        });
-      } catch (err) {
-        if (controller.signal.aborted) throw err;
-        append(localQuiterioAnswer(content, books, DEFAULT_AUTHORS)); setSource("Orientação local · conexão indisponível");
-        return;
-      }
-      if (!response.ok) {
-        append(localQuiterioAnswer(content, books, DEFAULT_AUTHORS));
-        setSource("Orientação local · acervo da biblioteca");
-        return;
-      }
-      if (!response.body) throw new Error("A resposta não chegou. Tente novamente quando a conexão voltar.");
-      setSource(response.headers.get("X-Quiterio-Source") || "");
-      const reader = response.body.getReader(); const decoder = new TextDecoder(); let buffer = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n"); buffer = lines.pop() || "";
-        for (const line of lines) {
-          if (!line.startsWith("data:")) continue;
-          const data = line.slice(5).trim(); if (!data || data === "[DONE]") continue;
-          const event = JSON.parse(data);
-          if (event.error) throw new Error(event.error.message || event.error);
-          const chunk = event.choices?.[0]?.delta?.content;
-          if (chunk) append(chunk);
-        }
-        if (done) break;
-      }
-      if (!acc) throw new Error("Quitério não retornou uma resposta. A consulta foi encerrada.");
-    } catch (err) {
-      if (!controller.signal.aborted && requestRef.current === controller) setError(err instanceof Error ? err.message : "Não foi possível falar com o Quitério.");
+      const result = await conversar({ data: {
+        messages: next.slice(-12).map(m => ({ ...m, content: m.content.slice(0, 2000) })),
+        books: books.slice(0, 5000).map(book => ({ title: book.title.slice(0, 500), author: book.author.slice(0, 500), category: book.category.slice(0, 200), availableCopies: Math.max(0, book.availableCopies), synopsis: (book.synopsis || '').slice(0, 1000) })),
+      }, signal: controller.signal });
+      answer = result.reply;
+    } catch {
+      if (!controller.signal.aborted) answer = cleanReply(localQuiterioAnswer(content, books, DEFAULT_AUTHORS, messages.map(m => m.content).join(' ')));
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null; setLoading(false);
-        if (acc && !controller.signal.aborted) void voice.speak(acc);
+        if (answer && !controller.signal.aborted) {
+          setMessages([...next, { role: 'assistant', content: answer }]); void voice.speak(answer);
+        } else {
+          voice.finishTurn();
+          if (!controller.signal.aborted) { setError('Não foi possível responder agora. Tente novamente.'); setInput(content); }
+        }
       }
     }
   };
+  const stopResponse = () => {
+    requestRef.current?.abort(); requestRef.current = null; setLoading(false); voice.stopSpeech();
+  };
+  const reset = () => {
+    stopResponse(); voice.stop(); setMessages([{ role: 'assistant', content: GREETING }]); setInput(''); setError('');
+  };
   if (!visible) return null;
+  const lastUser = messages.map(m => m.role).lastIndexOf('user');
+  const displayed = lastUser < 0 ? messages.slice(-1) : messages.slice(lastUser);
   return <>
-    {!open && (
-      <Button
-        onClick={() => setOpen(true)}
-        variant="ghost"
-        className="fixed bottom-3 left-3 z-[60] h-28 w-28 p-0 hover:bg-transparent bg-transparent border-none shadow-none cursor-pointer focus-visible:ring-0 active:scale-95 transition-transform"
-        aria-label="Abrir Quitério — assistente de leitura"
-      >
-        <QuiterioAgentMascot size={112} mood={loading ? "talking" : "idle"} />
-      </Button>
-    )}
-    {open && (
-      <>
-        {/* Backdrop overlay for focus and easy outside click */}
-        <div
-          className="quiterio-backdrop fixed inset-0 z-[59] backdrop-blur-[2px] transition-opacity"
-          onClick={close}
-          aria-hidden="true"
-        />
-
-        <section
-          aria-label="Conversa com Quitério"
-          className="quiterio-window fixed left-1/2 top-1/2 z-[60] flex h-[min(90dvh,740px)] w-[min(94vw,640px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border bg-background text-foreground"
-        >
-          <div aria-hidden="true" className="quiterio-stripe h-2 w-full shrink-0" />
-          <header className="flex shrink-0 items-center gap-3 border-b border-border bg-secondary px-4 py-3">
-            <QuiterioAvatar state={avatarState} analyser={voice.speaking ? voice.analyser : null} className="h-20 w-20 shrink-0 sm:h-24 sm:w-24" />
-            <div className="min-w-0 flex-1">
-              <h2 className="truncate text-base sm:text-lg font-bold">Quitério</h2>
-              <p aria-live="polite" className="text-xs sm:text-sm text-muted-foreground">{voice.listening ? 'Ouvindo…' : voice.speaking ? 'Falando' : voice.preparing ? 'Preparando voz…' : loading ? 'Consultando o acervo…' : 'Seu guia de leitura 🐱'}</p>
-              <Waveform active={voice.speaking || voice.listening} analyser={voice.analyser} />
-              {voice.voiceSource && <p className="text-xs text-muted-foreground">{voice.voiceSource === 'fish' ? 'Fish Audio' : 'Voz do navegador'}</p>}
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={close}
-              aria-label="Fechar Quitério"
-              title="Fechar"
-              className="rounded-full hover:bg-accent"
-            >
-              <X className="h-5 w-5" />
-            </Button>
-          </header>
-      <Conversation className="min-h-0 flex-1">
-        <ConversationContent className="gap-4 p-3 sm:p-4">
-          {messages.map((m, i) => <Message key={i} from={m.role}>
-            <MessageContent className={m.role === "user" ? "group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground" : ""}>
-              {m.role === "assistant" ? m.content ? <MessageResponse>{m.content}</MessageResponse> : loading ? <Shimmer>Quitério está consultando...</Shimmer> : null : <p className="whitespace-pre-wrap break-words">{m.content}</p>}
-            </MessageContent>
-          </Message>)}
-        </ConversationContent><ConversationScrollButton />
-      </Conversation>
-      {source && <p className="shrink-0 px-4 pb-1 text-xs text-muted-foreground">{source}</p>}
-      {error && <p role="alert" className="shrink-0 px-4 py-2 text-sm text-destructive">{error}</p>}
-      {voice.notice && <p role="status" className="shrink-0 px-4 pb-2 text-xs text-muted-foreground">{voice.notice}</p>}
-      {voice.partial && <p className="shrink-0 px-4 pb-2 text-sm text-foreground">{voice.partial}…</p>}
-      <div className="shrink-0 border-t border-border bg-secondary p-3">
-        <PromptInput onSubmit={({ text }) => send(text)}>
-          <PromptInputTextarea ref={textareaRef} value={input} onChange={e => setInput(e.target.value)} maxLength={2000} placeholder="Pergunte ao Quitério..." aria-label="Pergunte ao Quitério" disabled={loading} className="min-h-[48px] max-h-[120px] text-foreground" />
-          <PromptInputFooter className="justify-between">
-            <div className="flex gap-1">
-              <Button type="button" variant="ghost" size="icon" aria-label={voice.listening ? 'Desligar microfone' : 'Falar por voz'} title={voice.supported ? 'Microfone' : 'Reconhecimento de voz indisponível neste navegador'} aria-pressed={voice.listening} disabled={!voice.supported || loading} onClick={() => voice.listening ? voice.stopListening() : void voice.startListening()}>{voice.listening ? <MicOff /> : <Mic />}</Button>
-              <Button type="button" variant="ghost" size="icon" aria-label={voice.muted ? 'Ativar voz' : 'Silenciar voz'} title={voice.muted ? 'Ativar voz' : 'Silenciar voz'} aria-pressed={!voice.muted} onClick={voice.toggleMuted}>{voice.muted ? <VolumeX /> : <Volume2 />}</Button>
-              {(voice.speaking || voice.preparing) && <Button type="button" variant="ghost" size="icon" aria-label="Parar fala" title="Parar fala" onClick={voice.stopSpeech}><Square /></Button>}
-            </div>
-            <PromptInputSubmit aria-label={loading ? "Parar resposta" : "Enviar pergunta"} status={loading ? "streaming" : "ready"} onStop={() => requestRef.current?.abort()} disabled={!loading && !input.trim()} />
-          </PromptInputFooter>
-        </PromptInput>
-      </div>
-        </section>
-      </>
-    )}
+    {!open && <Button onClick={() => setOpen(true)} variant="ghost" className="fixed bottom-3 left-3 z-[60] h-28 w-28 border-none bg-transparent p-0 shadow-none hover:bg-transparent active:scale-95" aria-label="Abrir Quitério — assistente de leitura">
+      <QuiterioAvatar state="standby" className="h-28 w-28" />
+    </Button>}
+    {open && <>
+      <div className="quiterio-backdrop fixed inset-0 z-[59] backdrop-blur-[2px]" onClick={close} aria-hidden="true" />
+      <section role="dialog" aria-modal="true" aria-label="Conversa com Quitério" className="quiterio-window fixed left-1/2 top-1/2 z-[60] flex max-h-[92dvh] w-[min(94vw,640px)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-lg border border-border bg-background text-foreground">
+        <header className="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2">
+          <h2 className="min-w-0 flex-1 text-lg font-bold">Agente Quitério</h2>
+          <span aria-live="polite" className="text-xs text-muted-foreground">{voice.speaking ? 'Falando' : voice.preparing || loading ? 'Pensando' : voice.listening ? 'Ouvindo' : 'Descansando'}</span>
+          <Button variant="ghost" size="icon" onClick={reset} aria-label="Reiniciar conversa" title="Reiniciar conversa"><RotateCcw className="h-4 w-4" /></Button>
+          <Button variant="ghost" size="icon" onClick={close} aria-label="Fechar Quitério" title="Fechar"><X className="h-5 w-5" /></Button>
+        </header>
+        <div className="min-h-0 overflow-y-auto px-4 pb-3">
+          <div className="flex justify-center py-1">
+            <QuiterioAvatar state={avatarState} analyser={voice.speaking && voice.voiceSource === 'fish' ? voice.analyser : null} audioElement={voice.audioElement} className="quiterio-main-avatar h-48 w-48 shrink-0 sm:h-60 sm:w-60" />
+          </div>
+          <div className="mb-3 flex h-5 justify-center"><Waveform active={voice.speaking || voice.listening} analyser={voice.analyser} /></div>
+          <div aria-live="polite" aria-busy={loading} className="space-y-3">
+            {displayed.map((m, i) => <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+              <p className={`max-w-[92%] whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-sm leading-relaxed sm:text-base ${m.role === 'user' ? 'bg-primary text-primary-foreground' : 'bg-secondary text-foreground'}`}>{m.content}</p>
+            </div>)}
+            {loading && <p className="animate-pulse text-sm text-muted-foreground">Pensando…</p>}
+          </div>
+          {voice.partial && <p className="mt-2 break-words text-sm text-muted-foreground">{voice.partial}…</p>}
+          {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
+          {voice.notice && <p role="status" className="mt-2 text-xs text-muted-foreground">{voice.notice}</p>}
+        </div>
+        <form onSubmit={e => { e.preventDefault(); void send(input); }} className="flex shrink-0 items-center gap-1 border-t border-border bg-secondary p-2 sm:gap-2 sm:p-3">
+          <Button type="button" variant="outline" size="icon" aria-label={voice.micEnabled ? 'Desativar microfone' : 'Ativar microfone e chamar por Quitério'} title={voice.micEnabled ? 'Desativar microfone' : 'Ativar microfone'} aria-pressed={voice.micEnabled} disabled={!voice.supported || loading} onClick={() => voice.micEnabled ? voice.stopListening() : void voice.startListening()}>{voice.micEnabled ? <Mic /> : <MicOff />}</Button>
+          <input ref={inputRef} value={input} onChange={e => setInput(e.target.value)} maxLength={2000} placeholder="Escreva para o Quitério…" aria-label="Pergunte ao Quitério" className="min-w-0 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-base outline-none focus:ring-2 focus:ring-ring" />
+          <Button type="button" variant="ghost" size="icon" aria-label={voice.muted ? 'Ativar voz' : 'Silenciar voz'} title={voice.muted ? 'Ativar voz' : 'Silenciar voz'} aria-pressed={!voice.muted} onClick={voice.toggleMuted}>{voice.muted ? <VolumeX /> : <Volume2 />}</Button>
+          {loading || voice.speaking || voice.preparing ? <Button type="button" variant="outline" size="icon" aria-label="Parar resposta" title="Parar" onClick={stopResponse}><Square /></Button> : <Button type="submit" size="icon" disabled={!input.trim()} aria-label="Enviar pergunta" title="Enviar"><Send /></Button>}
+        </form>
+      </section>
+    </>}
   </>;
 }
