@@ -37,5 +37,6 @@ export function parseProgress(value: unknown): GameProgress | undefined {
   if (typeof pts !== 'number' || !Number.isSafeInteger(pts) || pts < 0 || typeof bonus !== 'number' || !Number.isSafeInteger(bonus) || bonus < 0 || typeof unlocked !== 'number' || !Number.isInteger(unlocked) || unlocked < 1 || unlocked > 8 || !done || typeof done !== 'object' || Array.isArray(done)) return undefined;
   const entries = Object.entries(done);
   if (entries.some(([key, stars]) => !/^(b|c|mix)/.test(key) || typeof stars !== 'number' || !Number.isInteger(stars) || stars < 0 || stars > 3)) return undefined;
-  return { pts, bonus, unlocked, done: Object.fromEntries(entries) };
+  // Preserve scores from the former seven-phase game, with 6 marking completion.
+  return { pts, bonus, unlocked: Math.min(unlocked, 6), done: Object.fromEntries(entries) };
 }

@@ -8,6 +8,8 @@
 - [ ] Verify real microphone transcription on a user's device; sandbox capture returned audio-capture and cannot supply live speech.
 
 # Missão Quitério — jogo 2D
-- [x] Integrate uploaded 2D engine, seven phases and media.
+- [x] Integrate uploaded 2D engine and media.
 - [x] Connect current students, catalogue, loans and local ranking without importing archived identities.
 - [x] Verify quiz, saved progress, run controls and desktop/mobile layouts.
+
+- [x] Remove phases 6 and 7, retain existing scores, update assistant knowledge and verify the five-phase ending.

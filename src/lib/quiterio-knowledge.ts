@@ -4,7 +4,7 @@ export const norm = (value: string) => value.normalize('NFD').replace(/[\u0300-\
 
 // Describes the installed 2D engine, not the different 3D game in the v4 archive.
 export const MISSION_KNOWLEDGE = {
-  phases: ['Fazenda', 'Milharal', 'Sertão', 'Floresta', 'Cidade à noite', 'Corredor da Escola', 'Corredor Lotado'],
+  phases: ['Fazenda', 'Milharal', 'Sertão', 'Floresta', 'Cidade à noite'],
   maxBooks: 5, bookQuestions: 4, surpriseQuestions: 6, hearts: 3, pointsPerAnswer: 10,
   phaseReward: 50,
 } as const;

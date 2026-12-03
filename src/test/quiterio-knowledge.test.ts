@@ -3,9 +3,9 @@ import { MISSION_KNOWLEDGE, missionContext } from '@/lib/quiterio-knowledge';
 import { localQuiterioAnswer } from '@/lib/quiterio-local';
 
 describe('Quitério v4 knowledge adapted to the installed library', () => {
-  it('uses the seven installed 2D phases, not the archived five-phase 3D game', () => {
-    expect(MISSION_KNOWLEDGE.phases).toEqual(['Fazenda', 'Milharal', 'Sertão', 'Floresta', 'Cidade à noite', 'Corredor da Escola', 'Corredor Lotado']);
-    expect(missionContext()).toContain('7 fases');
+  it('keeps only phases one through five after removing phases six and seven', () => {
+    expect(MISSION_KNOWLEDGE.phases).toEqual(['Fazenda', 'Milharal', 'Sertão', 'Floresta', 'Cidade à noite']);
+    expect(MISSION_KNOWLEDGE.phases).toHaveLength(5);
   });
   it('describes the current ten-point quiz answer instead of legacy 100-point scoring', () => {
     expect(MISSION_KNOWLEDGE.pointsPerAnswer).toBe(10);

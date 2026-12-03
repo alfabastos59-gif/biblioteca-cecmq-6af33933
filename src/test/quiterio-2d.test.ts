@@ -22,9 +22,13 @@ describe('Imported 2D game library bridge', () => {
     expect(result.student).not.toHaveProperty('email');
     expect(result.student).not.toHaveProperty('studentCode');
   });
+  it('preserves earned points and bonuses when migrating past removed phases', () => {
+    expect(parseProgress({ pts: 350, bonus: 2, done: { bread: 3 }, unlocked: 8 })).toEqual({ pts: 350, bonus: 2, done: { bread: 3 }, unlocked: 6 });
+    expect(parseProgress({ ...emptyProgress(), unlocked: 5 })?.unlocked).toBe(5);
+  });
   it('keeps progress isolated per student and rejects corrupt game progress', () => {
     expect(progressKey(student)).not.toEqual(progressKey({ ...student, id: 'another-student' }));
-    expect(parseProgress({ ...emptyProgress(), pts: 50, unlocked: 7 })).toEqual({ pts: 50, done: {}, bonus: 0, unlocked: 7 });
+    expect(parseProgress({ ...emptyProgress(), pts: 50, unlocked: 7 })).toEqual({ pts: 50, done: {}, bonus: 0, unlocked: 6 });
     expect(parseProgress({ ...emptyProgress(), pts: -50 })).toBeUndefined();
     expect(parseProgress({ ...emptyProgress(), unlocked: 9 })).toBeUndefined();
   });

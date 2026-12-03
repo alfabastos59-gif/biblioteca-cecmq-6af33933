@@ -17,3 +17,5 @@
 
 - Run the imported 2D canvas engine in an opaque-origin sandboxed iframe; exchange only the selected student’s game projection and validated progress through source-checked messages, so archived identities and global engine handlers never enter the library runtime.
 - Keep 2D progress local per current student and merge earned points into the existing local ranking; never treat the game bridge as authentication or database authorization.
+
+- When reducing available 2D phases, normalize legacy progress to the new completion marker without discarding earned points or quiz results.

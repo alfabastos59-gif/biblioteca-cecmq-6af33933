@@ -62,9 +62,7 @@ const PHASES=[
 {n:'Floresta',ico:'🌳',gi:'💦',goalName:'a Cachoeira',goal:'waterfall',dist:8000,sky:['#5fc08a','#d6f5c8'],mt:['#2f8a5a','#58b87a','#217a4a','#43a068'],tiny:'#2e8a3a',g:['#4cb04a','#2f8a38'],stripe:'#5cc058',tuft:'#1f6a28',p:['#b8905a','#8f6a3a'],edge:'#2a7a30',tc:['#237a30','#3a9a44','#5fbf66'],
  back:[['tree',120],['tree',480],['tree',860],['tree',1250],['tree',1650],['tree',2050],['tree',2400]],front:[['bush',650],['rock',1050],['bush',1500],['bush',1900],['rock',2200]],fg:1,foe:'dog',dogs:.12,tractors:.18,sonic:1,gap:[210,180],chase:195,scale:{tree:.95}},
 {n:'Cidade à noite',ico:'🌙',gi:'📚',goalName:'a Biblioteca',goal:'library',dist:8500,sky:['#0b1740','#2a3f86'],night:1,city:1,g:['#3b4868','#2a3450'],stripe:'#46557a',tuft:'#2a3450',p:['#4a5575','#39435f'],edge:'#8892b0',
- back:[['lamp',150],['building',430],['lamp',900],['building',1300],['lamp',1800],['building',2250]],front:[['barrel',560],['rock',1300],['bush',1650]],foe:'dog',puff:1,dogs:.28,gap:[200,170],chase:210,scale:{building:1.2,lamp:1.1}},
-{n:'Corredor da Escola',ico:'🚪',gi:'🔔',goalName:'a Sala de Aula',goal:'school',dist:7500,hall:1,kids:8,sky:['#f7b8c8','#ee98b0'],mt:['#f7b8c8','#f7b8c8','#f7b8c8','#f7b8c8'],g:['#e0dbd2','#b2aba0'],stripe:'#e0dbd2',tuft:'#b2aba0',p:['#d6d0c6','#b2aba0'],edge:'#8a8278',back:[],front:[],foe:'dog',dogs:0,gap:[300,260],chase:0},
-{n:'Corredor Lotado',ico:'🏃',gi:'🍽️',goalName:'o Pote de Ração',goal:'school',dist:7600,hall:2,lanes:1,top:1,crowd:26,sky:['#f7b8c8','#ee98b0'],mt:['#f7b8c8','#f7b8c8','#f7b8c8','#f7b8c8'],g:['#f3b78f','#d98a66'],stripe:'#f3b78f',tuft:'#d98a66',p:['#f3b78f','#d98a66'],edge:'#b86a48',back:[],front:[],foe:'dog',dogs:0,gap:[300,260],chase:0}];
+ back:[['lamp',150],['building',430],['lamp',900],['building',1300],['lamp',1800],['building',2250]],front:[['barrel',560],['rock',1300],['bush',1650]],foe:'dog',puff:1,dogs:.28,gap:[200,170],chase:210,scale:{building:1.2,lamp:1.1}}];
 let PH=PHASES[0],curPh=1;
 const TC=()=>PH.tc||['#3d9e30','#58c23f','#86dc5a'];
 Object.assign(PR,{

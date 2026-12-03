@@ -26,7 +26,7 @@ export function localQuiterioAnswer(question: string, books: CatalogEntry[], aut
   if (sobreAutor) return sobreAutor;
   const text = question.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   if (/missao|tentativ|medalh|desafio|fase|bonus|estrela|corac|gatinho de oculos/.test(text) || (/missao quiterio|desafio|bonus/.test(norm(previous)) && /^(e |como|quant|qual|continue)/.test(text))) {
-    if (/fase|corrida/.test(text)) return 'O Gatinho de Óculos tem sete fases: Fazenda, Milharal, Sertão, Floresta, Cidade à noite, Corredor da Escola e Corredor Lotado. Um bônus permite jogar uma fase; concluir libera a próxima e dá 50 pontos. Testar fases não gasta bônus nem salva progresso.';
+    if (/fase|corrida/.test(text)) return 'O Gatinho de Óculos tem cinco fases: Fazenda, Milharal, Sertão, Floresta e Cidade à noite. Um bônus permite jogar uma fase; concluir libera a próxima e dá 50 pontos. Testar fases não gasta bônus nem salva progresso.';
     if (/ponto|estrela|corac/.test(text)) return 'Cada acerto vale 10 pontos e o desafio começa com três corações. Metade de acertos dá uma estrela, pelo menos 75% dá duas e acertar tudo dá três. Melhorar a nota para ao menos uma estrela em desafios de livros ou Surpresa dá um bônus.';
     if (/controle|pular|correr|patada|miado/.test(text)) return 'Use setas ou A/D para mover, Espaço para pular e Shift para correr. Z ou F dão patada, X ativa o miado sônico quando disponível e ESC pausa. No celular use os botões de toque.';
     return 'Abra Missão Quitério e entre com seu código individual, sem compartilhar o código aqui. Leia e devolva um livro para liberar seu desafio e ganhar bônus para correr com o gatinho. Sem livros devolvidos, você pode treinar nos seis temas literários.';
