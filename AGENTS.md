@@ -19,3 +19,4 @@
 - Keep 2D progress local per current student and merge earned points into the existing local ranking; never treat the game bridge as authentication or database authorization.
 
 - When reducing available 2D phases, normalize legacy progress to the new completion marker without discarding earned points or quiz results.
+- Use the shared normalized name matcher for public and administrative author searches so biography and quote mentions do not produce unrelated author results.

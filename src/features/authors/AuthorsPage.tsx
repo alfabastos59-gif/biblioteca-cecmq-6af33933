@@ -201,7 +201,7 @@ export function AuthorsPage() {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Pesquisar por autor, profissão, nacionalidade ou trecho de citação..."
+                placeholder="Pesquisar pelo nome do autor..."
                 className="h-11 w-full rounded-lg border border-purple-900/60 bg-[#120824] pl-10 pr-10 text-sm text-slate-100 placeholder:text-slate-400 focus:border-amber-500/60 focus:outline-none focus:ring-1 focus:ring-amber-500/60"
               />
               {search && (

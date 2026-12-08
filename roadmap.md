@@ -13,3 +13,7 @@
 - [x] Verify quiz, saved progress, run controls and desktop/mobile layouts.
 
 - [x] Remove phases 6 and 7, retain existing scores, update assistant knowledge and verify the five-phase ending.
+
+# Pesquisa de autores e Indexação
+- [x] Corrigir pesquisa de nomes no Banco de Autores e no painel ADM, incluindo acentos e espaços.
+- [ ] Adicionar botão Indexação no painel ADM — aguardando definição do usuário sobre sua ação.

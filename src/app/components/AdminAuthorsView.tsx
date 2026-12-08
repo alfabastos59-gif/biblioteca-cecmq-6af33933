@@ -38,6 +38,7 @@ import {
   DEFAULT_AUTHORS
 } from '../data/authorsData';
 import { FeaturedAuthor } from './FeaturedAuthor';
+import { matchesAuthorName } from '@/features/authors/authorFunctions';
 
 type FilterTab = 'todos' | 'ativos' | 'destaque' | 'inativos';
 type ViewMode = 'grid' | 'table';
@@ -93,21 +94,7 @@ export const AdminAuthorsView: React.FC = () => {
       if (activeFilter === 'inativos' && author.active !== false) return false;
       if (activeFilter === 'destaque' && author.id !== weeklyInfo.author?.id) return false;
 
-      // Filtro por busca
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase();
-
-      const nameMatch = author.name.toLowerCase().includes(q);
-      const tagMatch = author.tag ? author.tag.toLowerCase().includes(q) : false;
-      const roleMatch = author.role && author.role.toLowerCase().includes(q);
-      const periodMatch = author.period && author.period.toLowerCase().includes(q);
-      const quoteMatch = author.featuredQuote.toLowerCase().includes(q);
-      const sourceMatch = author.quoteSource && author.quoteSource.toLowerCase().includes(q);
-      const additionalMatch = author.additionalQuotes?.some(
-        (aq) => aq.text.toLowerCase().includes(q) || (aq.source && aq.source.toLowerCase().includes(q))
-      );
-
-      return nameMatch || tagMatch || roleMatch || periodMatch || quoteMatch || sourceMatch || additionalMatch;
+      return matchesAuthorName(author.name, searchQuery);
     });
   }, [authors, searchQuery, activeFilter, weeklyInfo.author?.id]);
 
@@ -391,7 +378,7 @@ export const AdminAuthorsView: React.FC = () => {
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Buscar por autor, frase, obra..."
+              placeholder="Buscar pelo nome do autor..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={`w-full pl-9 pr-3.5 py-2 rounded-xl text-xs sm:text-sm border transition-all ${

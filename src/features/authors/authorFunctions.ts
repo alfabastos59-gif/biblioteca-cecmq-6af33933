@@ -15,6 +15,13 @@ export function normalizeAuthorText(value: string = ''): string {
   return normalizeText(value);
 }
 
+/** Busca somente o nome: todos os termos devem corresponder ao mesmo autor. */
+export function matchesAuthorName(name: string, search: string): boolean {
+  const normalizedName = normalizeAuthorText(name).replace(/\s+/g, ' ');
+  const terms = normalizeAuthorText(search).split(/\s+/).filter(Boolean);
+  return terms.every(term => normalizedName.includes(term));
+}
+
 /** Lista única e ordenada de nacionalidades presentes no acervo */
 export function listAuthorNationalities(): string[] {
   const authors = getStoredAuthors();
@@ -50,7 +57,6 @@ export function filterAuthors({
   sortBy = 'name_asc'
 }: FilterAuthorsParams): Author[] {
   const authors = getStoredAuthors();
-  const normSearch = normalizeAuthorText(search);
 
   const filtered = authors.filter((a) => {
     if (a.active === false) return false;
@@ -76,18 +82,7 @@ export function filterAuthors({
       if (books.length === 0) return false;
     }
 
-    // Filtro de texto (nome, profissão/estilo, citação ou biografia)
-    if (normSearch) {
-      const matchName = normalizeAuthorText(a.name).includes(normSearch);
-      const matchRole = normalizeAuthorText(a.role || '').includes(normSearch);
-      const matchNat = normalizeAuthorText(a.nationality || '').includes(normSearch);
-      const matchQuote = normalizeAuthorText(a.featuredQuote || '').includes(normSearch);
-      const matchBio = normalizeAuthorText(a.bio || '').includes(normSearch);
-
-      if (!matchName && !matchRole && !matchNat && !matchQuote && !matchBio) {
-        return false;
-      }
-    }
+    if (!matchesAuthorName(a.name, search)) return false;
 
     return true;
   });
