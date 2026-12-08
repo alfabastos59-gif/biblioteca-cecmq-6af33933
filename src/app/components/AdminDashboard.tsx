@@ -52,6 +52,9 @@ import { AdminUserModal } from './AdminUserModal';
 import { ADMIN_AVATAR_OPTIONS } from '../data/adminAvatars';
 import { useTheme } from '../context/ThemeContext';
 import { getCategoryColor } from '../data/mockData';
+import { Button } from '@/components/ui/button';
+import { getStoredAuthors } from '../data/authorsData';
+import { matchesIndexedBook, rebuildSearchIndex } from '../utils/searchIndex';
 
 interface AdminDashboardProps {
   books: Book[];
@@ -133,6 +136,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const { isDark } = useTheme();
   const [adminSection, setAdminSection] = useState<AdminSection>('dashboard');
   const [searchTerm, setSearchTerm] = useState('');
+  const [indexResult, setIndexResult] = useState('');
+  const [, setIndexVersion] = useState(0);
+  const handleIndex = () => {
+    try {
+      const result = rebuildSearchIndex(books, getStoredAuthors());
+      setIndexVersion(version => version + 1);
+      setIndexResult(`Indexação concluída: ${result.books} livros e ${result.authors} autores.`);
+    } catch {
+      setIndexResult('Não foi possível concluir a indexação. Tente novamente.');
+    }
+  };
   const [studentSearchQuery, setStudentSearchQuery] = useState('');
   const [loanSearchQuery, setLoanSearchQuery] = useState('');
   const [loanStatusFilter, setLoanStatusFilter] = useState<'all' | 'em_andamento' | 'atrasado' | 'devolvido'>('all');
@@ -365,6 +379,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Main Admin Area */}
       <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">
+        {indexResult && <p role="status" className="mb-4 text-sm text-foreground">{indexResult}</p>}
         {/* Top Header Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
@@ -395,7 +410,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="outline" size="sm" onClick={handleIndex} title="Atualizar índice de livros e autores"><RefreshCw className="size-4" /> Indexação</Button>
             {/* Carteira do Estudante Button in Header */}
             <button
               id="btn-admin-header-carteirinhas"
@@ -992,9 +1008,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <tbody className={`divide-y ${isDark ? 'divide-[#163650]/60' : 'divide-slate-200'}`}>
                     {books
                       .filter((b) =>
-                        b.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        b.author.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                        b.category.toLowerCase().includes(searchTerm.toLowerCase())
+                        matchesIndexedBook(b, searchTerm, false)
                       )
                       .sort((a, b) => a.title.localeCompare(b.title, 'pt-BR', { sensitivity: 'base' }))
                       .map((book) => (

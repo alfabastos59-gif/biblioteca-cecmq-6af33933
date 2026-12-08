@@ -20,3 +20,5 @@
 
 - When reducing available 2D phases, normalize legacy progress to the new completion marker without discarding earned points or quiz results.
 - Use the shared normalized name matcher for public and administrative author searches so biography and quote mentions do not produce unrelated author results.
+
+- Keep the search index browser-local and derived only from book text and author names; rebuild without writing source records, and refresh entries when their source text changes.

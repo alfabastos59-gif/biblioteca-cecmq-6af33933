@@ -16,4 +16,4 @@
 
 # Pesquisa de autores e Indexação
 - [x] Corrigir pesquisa de nomes no Banco de Autores e no painel ADM, incluindo acentos e espaços.
-- [ ] Adicionar botão Indexação no painel ADM — aguardando definição do usuário sobre sua ação.
+- [x] Adicionar botão Indexação no painel ADM para reconstruir a busca local de livros e autores sem modificar cadastros.

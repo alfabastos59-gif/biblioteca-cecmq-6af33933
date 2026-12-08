@@ -7,6 +7,7 @@ import {
   findBooksForAuthor
 } from './authorsDatabase';
 import { Book } from '../../app/types';
+import { matchesIndexedAuthor } from '@/app/utils/searchIndex';
 
 export type { Author, AuthorQuote };
 
@@ -17,9 +18,7 @@ export function normalizeAuthorText(value: string = ''): string {
 
 /** Busca somente o nome: todos os termos devem corresponder ao mesmo autor. */
 export function matchesAuthorName(name: string, search: string): boolean {
-  const normalizedName = normalizeAuthorText(name).replace(/\s+/g, ' ');
-  const terms = normalizeAuthorText(search).split(/\s+/).filter(Boolean);
-  return terms.every(term => normalizedName.includes(term));
+  return matchesIndexedAuthor({ id: name, name }, search);
 }
 
 /** Lista única e ordenada de nacionalidades presentes no acervo */

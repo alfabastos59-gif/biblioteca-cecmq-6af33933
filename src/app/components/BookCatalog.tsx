@@ -4,6 +4,7 @@ import { Search, SlidersHorizontal, Star, BookOpen, Camera, Plus, BookPlus, Spar
 import { Book } from '../types';
 import { CATEGORIES, getCategoryColor } from '../data/mockData';
 import { useTheme } from '../context/ThemeContext';
+import { matchesIndexedBook } from '../utils/searchIndex';
 
 interface BookCatalogProps {
   books: Book[];
@@ -34,11 +35,7 @@ export const BookCatalog: React.FC<BookCatalogProps> = ({
   const filteredBooks = useMemo(() => {
     return books
       .filter((book) => {
-        const matchesQuery =
-          book.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          book.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          book.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          book.synopsis.toLowerCase().includes(searchQuery.toLowerCase());
+        const matchesQuery = matchesIndexedBook(book, searchQuery);
 
         const matchesCategory =
           selectedCategory === 'Todos' || book.category.toLowerCase() === selectedCategory.toLowerCase();
