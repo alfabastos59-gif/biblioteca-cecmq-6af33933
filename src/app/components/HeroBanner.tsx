@@ -5,6 +5,8 @@ import { Book, Loan, Student } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { HomeRankingWidget } from './HomeRankingWidget';
 import { FeaturedAuthor } from './FeaturedAuthor';
+import { EditorialBookCard } from './EditorialBookCard';
+import { Button } from '@/components/ui/button';
 
 interface HeroBannerProps {
   books: Book[];
@@ -165,124 +167,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({
             </div>
           </div>
 
-          {/* Livros em destaque Section */}
-          <div className="pt-2 sm:pt-4">
-            <div className="flex items-center justify-between mb-6">
-              <h2
-                className={`text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2 ${
-                  isDark ? 'text-white' : 'text-slate-900'
-                }`}
-              >
-                <span>Livros em destaque</span>
-              </h2>
-              <button
-                id="btn-ver-todos-destaques"
-                onClick={onViewCatalog}
-                className={`text-xs sm:text-sm font-semibold flex items-center gap-1 transition-colors cursor-pointer ${
-                  isEmerald
-                    ? 'text-[#00e676] hover:text-emerald-300'
-                    : isPurple
-                    ? 'text-[#c084fc] hover:text-white'
-                    : isDark
-                    ? 'text-[#1dbb64] hover:text-emerald-300'
-                    : 'text-emerald-600 hover:text-emerald-700'
-                }`}
-              >
-                <span>Ver todos</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
+          <section className="editorial-collection" aria-labelledby="featured-books-title">
+            <div className="mb-7 flex items-end justify-between gap-4">
+              <div><p className="mb-2 text-[10px] uppercase text-editorial-muted">Da nossa biblioteca</p><h2 id="featured-books-title" className="font-editorial text-2xl sm:text-3xl">Livros em destaque</h2></div>
+              <Button id="btn-ver-todos-destaques" variant="ghost" onClick={onViewCatalog} className="editorial-icon shrink-0 px-0 text-xs sm:text-sm">Ver todos<ChevronRight /></Button>
             </div>
-
-            {/* Book Cards Row */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-5">
-              {featuredBooks.map((book) => (
-                <div
-                  key={book.id}
-                  id={`featured-book-${book.id}`}
-                  onClick={() => onSelectBook(book)}
-                  className={`group border rounded-2xl p-3 flex flex-col cursor-pointer transition-all duration-200 hover:-translate-y-1.5 ${
-                    isEmerald
-                      ? 'bg-[#062438] border-[#0c4061] hover:border-[#00e676] hover:shadow-[0_12px_25px_rgba(0,0,0,0.5),0_0_15px_rgba(0,230,118,0.25)]'
-                      : isPurple
-                      ? 'bg-[#250f4f] border-[#3e196e] hover:border-[#a855f7] hover:shadow-[0_12px_25px_rgba(0,0,0,0.5),0_0_15px_rgba(168,85,247,0.3)]'
-                      : isDark
-                      ? 'bg-[#092032] border-[#163650] hover:border-[#1dbb64] hover:shadow-[0_12px_25px_rgba(0,0,0,0.5),0_0_15px_rgba(29,187,100,0.2)]'
-                      : 'bg-white border-slate-200 hover:border-[#23c65e] hover:shadow-lg shadow-sm'
-                  }`}
-                >
-                  {/* Book Cover */}
-                  <div
-                    className={`relative aspect-[3/4] w-full rounded-xl overflow-hidden mb-3 border ${
-                      isEmerald
-                        ? 'bg-[#021827] border-[#0c4061]/60'
-                        : isPurple
-                        ? 'bg-[#15072b] border-[#3e196e]/60'
-                        : isDark
-                        ? 'bg-[#031320] border-[#1e3a5f]/50'
-                        : 'bg-slate-100 border-slate-200'
-                    }`}
-                  >
-                    <img
-                      src={book.cover}
-                      alt={book.title}
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&auto=format&fit=crop&q=80';
-                      }}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <div className="absolute top-2 left-2">
-                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md backdrop-blur-sm shadow-sm ${
-                        isEmerald ? 'bg-[#00e676] text-slate-950 font-bold' : isPurple ? 'bg-[#9333ea] text-white' : 'bg-[#23c65e] text-white'
-                      }`}>
-                        Disponível
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Book Info */}
-                  <div className="flex-1 flex flex-col justify-between">
-                    <div>
-                      <h3
-                        className={`text-sm font-bold transition-colors line-clamp-1 ${
-                          isEmerald
-                            ? 'text-white group-hover:text-[#00e676]'
-                            : isPurple
-                            ? 'text-white group-hover:text-[#c084fc]'
-                            : isDark
-                            ? 'text-white group-hover:text-[#1dbb64]'
-                            : 'text-slate-900 group-hover:text-[#23c65e]'
-                        }`}
-                      >
-                        {book.title}
-                      </h3>
-                      <p className={`text-xs line-clamp-1 mb-2 ${isEmerald ? 'text-slate-400' : isPurple ? 'text-purple-200/70' : isDark ? 'text-slate-400' : 'text-slate-500'}`}>
-                        {book.author}
-                      </p>
-                    </div>
-
-                    <div
-                      className={`flex items-center justify-between pt-2 border-t ${
-                        isEmerald ? 'border-[#0c4061]/60' : isPurple ? 'border-[#3e196e]/60' : isDark ? 'border-[#163650]/60' : 'border-slate-100'
-                      }`}
-                    >
-                      <div className="flex items-center gap-1 text-amber-400 text-xs font-semibold">
-                        <Star className="w-3.5 h-3.5 fill-amber-400" />
-                        <span>{book.rating}</span>
-                      </div>
-                      <span
-                        className={`text-[11px] font-medium group-hover:underline ${
-                          isPurple ? 'text-[#c084fc]' : isDark ? 'text-emerald-400' : 'text-emerald-600'
-                        }`}
-                      >
-                        Ver detalhes
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              ))}
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 md:grid-cols-5">
+              {featuredBooks.map((book) => <EditorialBookCard key={book.id} book={book} onSelect={onSelectBook} id={`featured-book-${book.id}`} />)}
             </div>
-          </div>
+          </section>
 
           {/* Ranking & Destaque Section */}
           <HomeRankingWidget

@@ -1,163 +1,26 @@
-// @ts-nocheck
 import React from 'react';
-import { ActiveTab } from '../types';
-import { Logo } from './Logo';
-import { useTheme } from '../context/ThemeContext';
+import { ArrowUpRight, MapPin, Film } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { Button } from '@/components/ui/button';
+import type { ActiveTab } from '../types';
 
-interface FooterProps {
-  setActiveTab: (tab: ActiveTab) => void;
-  onOpenDesignSystem: () => void;
-  onOpenOpeningVideo?: () => void;
-}
-
-export const Footer: React.FC<FooterProps> = ({
-  setActiveTab,
-  onOpenDesignSystem,
-  onOpenOpeningVideo,
-}) => {
-  const { isDark } = useTheme();
-
-  return (
-    <footer
-      className={`border-t pt-12 pb-8 text-xs transition-colors ${
-        isDark ? 'bg-[#031320] border-[#163650] text-slate-400' : 'bg-slate-50 border-slate-200 text-slate-500'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          {/* Brand Info */}
-          <div className="space-y-3 md:col-span-1">
-            <div
-              onClick={() => setActiveTab('inicio')}
-              className="cursor-pointer group inline-block"
-            >
-              <Logo size="sm" />
-            </div>
-            <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              Sistema escolar integrado de acervo literário, empréstimos e incentivo à leitura.
-            </p>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h4 className={`font-bold text-xs uppercase tracking-wider mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              Navegação
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <button
-                  onClick={() => setActiveTab('inicio')}
-                  className={`hover:text-emerald-500 transition-colors cursor-pointer ${isDark ? 'text-slate-400' : 'text-slate-600'}`}
-                >
-                  Página Inicial
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => setActiveTab('catalogo')}
-                  className={`hover:text-emerald-500 transition-colors cursor-pointer ${isDark ? 'text-slate-400' : 'text-slate-600'}`}
-                >
-                  Catálogo Completo
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => setActiveTab('ranking')}
-                  className={`hover:text-emerald-500 transition-colors cursor-pointer ${isDark ? 'text-slate-400' : 'text-slate-600'}`}
-                >
-                  Ranking & Mais Lidos
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => setActiveTab('emprestimos')}
-                  className={`hover:text-emerald-500 transition-colors cursor-pointer ${isDark ? 'text-slate-400' : 'text-slate-600'}`}
-                >
-                  Controle de Empréstimos
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => setActiveTab('sugestoes')}
-                  className={`hover:text-emerald-500 transition-colors cursor-pointer ${isDark ? 'text-slate-400' : 'text-slate-600'}`}
-                >
-                  Sugerir Livro
-                </button>
-              </li>
-            </ul>
-          </div>
-
-          {/* Painéis e Telas */}
-          <div>
-            <h4 className={`font-bold text-xs uppercase tracking-wider mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              Módulos do Sistema
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <button
-                  onClick={() => setActiveTab('admin')}
-                  className={`hover:text-emerald-500 transition-colors text-left cursor-pointer ${isDark ? 'text-slate-400' : 'text-slate-600'}`}
-                >
-                  Painel Administrativo
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => setActiveTab('relatorios')}
-                  className={`hover:text-emerald-500 transition-colors text-left cursor-pointer ${isDark ? 'text-slate-400' : 'text-slate-600'}`}
-                >
-                  Relatórios e Estatísticas
-                </button>
-              </li>
-              <li>
-                <button
-                  onClick={() => setActiveTab('mobile_view')}
-                  className={`hover:text-emerald-500 transition-colors text-left cursor-pointer ${isDark ? 'text-slate-400' : 'text-slate-600'}`}
-                >
-                  Visualização Smartphone
-                </button>
-              </li>
-              {onOpenOpeningVideo && (
-                <li>
-                  <button
-                    onClick={onOpenOpeningVideo}
-                    className={`hover:text-cyan-400 font-bold transition-colors text-left cursor-pointer flex items-center gap-1.5 ${
-                      isDark ? 'text-cyan-300' : 'text-cyan-700'
-                    }`}
-                  >
-                    <span>🎬</span>
-                    <span>Vídeo de Abertura do App</span>
-                  </button>
-                </li>
-              )}
-            </ul>
-          </div>
-
-          {/* Contact / Location */}
-          <div>
-            <h4 className={`font-bold text-xs uppercase tracking-wider mb-3 ${isDark ? 'text-white' : 'text-slate-900'}`}>
-              Localização
-            </h4>
-            <p className={`text-xs leading-relaxed ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-              Colégio Estadual do Campo Maria Quitéria<br />
-              Estrada de São José s/n - Distrito de Maria Quitéria
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom copyright */}
-        <div className={`pt-6 border-t flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] ${
-          isDark ? 'border-[#163650]/60 text-slate-500' : 'border-slate-200 text-slate-400'
-        }`}>
-          <span>
-            © 2026 Biblioteca Maria Quitéria. Todos os direitos reservados.
-          </span>
-          <div className="flex items-center gap-1">
-            <span>Desenvolvido com padrão visual de alta fidelidade</span>
-          </div>
-        </div>
+interface FooterProps { setActiveTab: (tab: ActiveTab) => void; onOpenDesignSystem: () => void; onOpenOpeningVideo?: () => void; }
+export const Footer: React.FC<FooterProps> = ({ setActiveTab, onOpenOpeningVideo }) => {
+  const navigation: { tab: ActiveTab; label: string }[] = [{ tab: 'inicio', label: 'Página inicial' }, { tab: 'catalogo', label: 'Catálogo completo' }, { tab: 'ranking', label: 'Ranking & mais lidos' }, { tab: 'emprestimos', label: 'Empréstimos' }, { tab: 'sugestoes', label: 'Sugerir livro' }];
+  const modules: { tab: ActiveTab; label: string }[] = [{ tab: 'admin', label: 'Painel administrativo' }, { tab: 'relatorios', label: 'Relatórios e estatísticas' }, { tab: 'mobile_view', label: 'Visualização smartphone' }, { tab: 'missao_quiterio', label: 'Missão Quitério' }];
+  return <footer className="editorial-footer pt-12 pb-24 sm:pb-8">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-6 border-b editorial-footer-rule pb-10 sm:flex-row sm:items-end sm:justify-between">
+        <div><p className="mb-3 text-xs uppercase">Biblioteca Maria Quitéria</p><p className="font-editorial text-3xl leading-tight sm:text-4xl">Histórias que ficam.<br /><span className="italic">Conhecimento que transforma.</span></p></div>
+        <Button onClick={() => setActiveTab('catalogo')} variant="ghost" className="editorial-footer-link shrink-0 gap-3 self-start sm:self-auto">Explorar o acervo<ArrowUpRight /></Button>
       </div>
-    </footer>
-  );
+      <div className="grid grid-cols-2 gap-x-6 gap-y-9 py-10 lg:grid-cols-4">
+        <div className="col-span-2 lg:col-span-1"><img src="/assets/aistudio/LOGO_transparent.png" alt="Colégio Maria Quitéria" loading="lazy" className="mb-4 h-14 w-14 object-contain" /><p className="max-w-xs text-sm leading-relaxed opacity-75">Acervo literário, empréstimos e incentivo à leitura. Uma biblioteca feita para nossa comunidade.</p></div>
+        <div><h2 className="mb-3 text-xs font-semibold uppercase">Navegação</h2><ul>{navigation.map(({ tab, label }) => <li key={tab}><Button variant="ghost" className="editorial-footer-link text-xs" onClick={() => setActiveTab(tab)}>{label}</Button></li>)}<li><Button asChild variant="ghost" className="editorial-footer-link text-xs"><Link to="/autores">Banco de Autores<ArrowUpRight /></Link></Button></li></ul></div>
+        <div><h2 className="mb-3 text-xs font-semibold uppercase">A biblioteca</h2><ul>{modules.map(({ tab, label }) => <li key={tab}><Button variant="ghost" className="editorial-footer-link text-xs" onClick={() => setActiveTab(tab)}>{label}</Button></li>)}{onOpenOpeningVideo && <li><Button variant="ghost" className="editorial-footer-link text-xs" onClick={onOpenOpeningVideo}><Film />Vídeo de abertura</Button></li>}</ul></div>
+        <div className="col-span-2 lg:col-span-1"><h2 className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase"><MapPin className="h-4 w-4" />Nossa escola</h2><p className="text-sm leading-relaxed opacity-75">Colégio Estadual do Campo Maria Quitéria<br /><span className="mt-3 block text-xs">Estrada de São José s/n<br />Distrito de Maria Quitéria</span></p></div>
+      </div>
+      <div className="flex flex-col gap-3 border-t editorial-footer-rule pt-6 text-[11px] opacity-65 sm:flex-row sm:justify-between"><span>© 2026 Biblioteca Maria Quitéria. Todos os direitos reservados.</span><span>Colégio Estadual do Campo Maria Quitéria</span></div>
+    </div>
+  </footer>;
 };
-

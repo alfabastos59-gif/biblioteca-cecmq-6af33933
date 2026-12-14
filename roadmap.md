@@ -17,3 +17,8 @@
 # Pesquisa de autores e Indexação
 - [x] Corrigir pesquisa de nomes no Banco de Autores e no painel ADM, incluindo acentos e espaços.
 - [x] Adicionar botão Indexação no painel ADM para reconstruir a busca local de livros e autores sem modificar cadastros.
+
+# Direção visual editorial — primeira etapa
+- [ ] Renovar cabeçalho e navegação sem remover acessos.
+- [ ] Apresentar capas como coleção editorial no início e no catálogo.
+- [ ] Integrar rodapé e verificar navegação, livros e Quitério no computador e celular.
