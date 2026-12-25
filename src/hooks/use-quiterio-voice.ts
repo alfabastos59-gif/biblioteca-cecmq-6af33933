@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { speechChunks } from '@/lib/quiterio-speech';
 import { VoiceInputGuard, canUseBrowserFallback } from '@/lib/voice-guard';
 import { ECHO_COOLDOWN_MS, voiceQuestion } from '@/lib/voice-wake';
+import { VoiceTurn } from '@/lib/voice-turn';
+import { microphoneError } from '@/lib/microphone-errors';
 
 type RecognitionResult = { isFinal: boolean; 0: { transcript: string } };
 type Recognition = {
@@ -38,7 +40,7 @@ export function useQuiterioVoice(onQuestion: (text: string) => void) {
   const disposedRef = useRef(false);
   const restartRef = useRef<(() => void) | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const armedRef = useRef(0);
+  const turnRef = useRef<VoiceTurn | null>(null);
   const guardRef = useRef(new VoiceInputGuard());
   const mutedRef = useRef(muted);
   mutedRef.current = muted;
@@ -47,6 +49,7 @@ export function useQuiterioVoice(onQuestion: (text: string) => void) {
 
   const pauseListening = useCallback(() => {
     captureRef.current++;
+    turnRef.current?.cancel(); turnRef.current = null;
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
     const recognition = recognitionRef.current;
@@ -59,7 +62,7 @@ export function useQuiterioVoice(onQuestion: (text: string) => void) {
   }, []);
 
   const stopListening = useCallback(() => {
-    enabledRef.current = false; setMicEnabled(false); armedRef.current = 0;
+    enabledRef.current = false; setMicEnabled(false);
     pauseListening();
   }, [pauseListening]);
 
@@ -71,7 +74,7 @@ export function useQuiterioVoice(onQuestion: (text: string) => void) {
   }, []);
 
   const finishTurn = useCallback(() => {
-    guardRef.current.endTurn(Date.now()); armedRef.current = 0; scheduleListening();
+    guardRef.current.endTurn(Date.now()); scheduleListening();
   }, [scheduleListening]);
 
   const stopSpeech = useCallback(() => {
@@ -221,26 +224,37 @@ export function useQuiterioVoice(onQuestion: (text: string) => void) {
       const source = context.createMediaStreamSource(stream); micSourceRef.current = source;
       const node = context.createAnalyser(); node.fftSize = 512; source.connect(node); setAnalyser(node);
       const recognition = new Constructor(); recognitionRef.current = recognition;
-      recognition.lang = 'pt-BR'; recognition.continuous = true; recognition.interimResults = true;
+      recognition.lang = 'pt-BR'; recognition.continuous = false; recognition.interimResults = true;
+      const turn = new VoiceTurn(text => {
+        if (recognitionRef.current !== recognition || !enabledRef.current || disposedRef.current || !guardRef.current.canListen(Date.now())) return;
+        const question = voiceQuestion(text);
+        if (question && guardRef.current.acceptQuestion(question, Date.now())) {
+          pauseListening(); questionRef.current(question);
+        }
+      });
+      turnRef.current = turn;
       recognition.onresult = event => {
         if (recognitionRef.current !== recognition || !guardRef.current.canListen(Date.now())) return;
-        for (let i = event.resultIndex; i < event.results.length; i++) {
+        const parts: string[] = [];
+        let final = true;
+        for (let i = 0; i < event.results.length; i++) {
           const result = event.results[i]; if (!result) continue;
-          const text = result[0].transcript.trim(); setPartial(text);
-          if (!result.isFinal || !text || guardRef.current.isEcho(text, Date.now())) continue;
-          const parsed = voiceQuestion(text, armedRef.current, Date.now()); armedRef.current = parsed.armedUntil;
-          if (parsed.question && guardRef.current.acceptQuestion(parsed.question, Date.now())) {
-            pauseListening(); questionRef.current(parsed.question); break;
-          }
+          parts.push(result[0].transcript);
+          if (!result.isFinal) final = false;
         }
+        const text = parts.join(' ').trim(); setPartial(text); turn.update(text, final);
       };
       recognition.onerror = event => {
         if (recognitionRef.current !== recognition) return;
-        if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(event.error)) {
-          stopListening(); setNotice(event.error === 'audio-capture' ? 'Microfone indisponível.' : 'Permita o microfone no navegador para falar com Quitério.');
-        } else { pauseListening(); scheduleListening(); }
+        const message = microphoneError(event.error);
+        if (message) { stopListening(); setNotice(message); }
+        else { pauseListening(); scheduleListening(); }
       };
-      recognition.onend = () => { if (recognitionRef.current === recognition) { pauseListening(); scheduleListening(); } };
+      recognition.onend = () => {
+        if (recognitionRef.current !== recognition) return;
+        turn.finish();
+        if (recognitionRef.current === recognition) { pauseListening(); scheduleListening(); }
+      };
       recognition.start(); setListening(true);
     } catch {
       if (capture !== captureRef.current || disposedRef.current) return;
