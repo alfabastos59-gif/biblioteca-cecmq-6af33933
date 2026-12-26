@@ -88,7 +88,27 @@
   --quiterio-stripe: linear-gradient(90deg, #F08A3C 0% 25%, #17A67D 25% 50%, #E24B4B 50% 75%, #2B8FD1 75% 100%);
 }
 .quiterio-stripe { background: var(--quiterio-stripe); }
-.quiterio-window { box-shadow: var(--quiterio-shadow); }
+.quiterio-window {
+  --color-background: oklch(0.14 0.04 255);
+  --color-foreground: oklch(0.95 0.03 220);
+  --color-secondary: oklch(0.23 0.06 250);
+  --color-primary: oklch(0.8 0.15 220);
+  --color-primary-foreground: oklch(0.15 0.04 255);
+  --color-muted-foreground: oklch(0.7 0.05 230);
+  --color-border: oklch(0.8 0.15 220 / 30%);
+  --color-input: oklch(0.8 0.15 220 / 35%);
+  --color-ring: oklch(0.8 0.15 220);
+  --color-destructive: oklch(0.68 0.2 25);
+  --quiterio-glow: oklch(0.8 0.15 220 / 55%);
+  --quiterio-glow-soft: oklch(0.8 0.15 220 / 18%);
+  --quiterio-grid-line: oklch(0.8 0.15 220 / 7%);
+  box-shadow: 0 0 24px var(--quiterio-glow-soft), inset 0 0 18px var(--quiterio-glow-soft);
+}
+.quiterio-window.neon-grid { background-image: radial-gradient(ellipse at top, var(--quiterio-glow-soft), transparent 60%), linear-gradient(var(--quiterio-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--quiterio-grid-line) 1px, transparent 1px); background-size: 100% 100%, 32px 32px, 32px 32px; }
+.quiterio-window .neon-text { color: var(--color-primary); text-shadow: 0 0 12px var(--quiterio-glow); }
+.quiterio-window .neon-chip { border: 1px solid var(--color-border); background: var(--color-secondary); box-shadow: 0 0 10px var(--quiterio-glow-soft); }
+.quiterio-window .neon-bubble { background: var(--color-secondary); border: 1px solid var(--color-border); }
+.quiterio-window .neon-send { box-shadow: 0 0 16px var(--quiterio-glow); }
 .quiterio-window [data-streamdown] { overflow-wrap: anywhere; }
 .quiterio-backdrop { background: var(--quiterio-overlay); }
 @media (max-height: 650px) {

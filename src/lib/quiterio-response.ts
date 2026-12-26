@@ -32,10 +32,36 @@ export function immediateReply(messages: MensagemTema[], books: CatalogEntry[]) 
   return podeResponderLocalSemIA(messages) ? localThematicReply(messages, books) : undefined;
 }
 
+const norm = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/**
+ * Catálogo vivo, mas enxuto no prompt: só os livros mais relevantes para a
+ * pergunta (título/autor/categoria/sinopse), no máximo 40, sinopse curta.
+ * Antes iam até 5.000 livros inteiros por pergunta.
+ */
+export function acervoFiltrado(messages: MensagemTema[], books: CatalogEntry[], limite = 40) {
+  const pergunta = norm(messages.filter(m => m.role === 'user').at(-1)?.content ?? '');
+  const termos = [...new Set(pergunta.split(/\W+/).filter(t => t.length > 3))];
+  const pontuados = books.map(book => {
+    const hay = norm(`${book.title} ${book.author} ${book.category} ${book.synopsis}`);
+    const titulo = norm(book.title);
+    let score = termos.filter(t => hay.includes(t)).length;
+    if (pergunta.includes(titulo) && titulo.length > 3) score += 5;
+    if (book.availableCopies > 0) score += 0.5;
+    return { book, score };
+  }).sort((a, b) => b.score - a.score);
+  const relevantes = pontuados.filter(p => p.score > 0.5);
+  const escolhidos = (relevantes.length ? relevantes : pontuados).slice(0, limite);
+  return escolhidos.map(({ book }) => ({
+    title: book.title, author: book.author, category: book.category,
+    availableCopies: book.availableCopies, synopsis: book.synopsis.slice(0, 180),
+  }));
+}
+
 export function quiterioInstructions(messages: MensagemTema[], books: CatalogEntry[]) {
   const topic = classificarTema(messages);
   return montarInstrucoes(topic, {
-    acervo: `${libraryContext()}\nACERVO ATUAL (somente referência): ${JSON.stringify(books)}`,
+    acervo: topic.biblioteca ? `${libraryContext()}\nACERVO ATUAL (trecho relevante, somente referência): ${JSON.stringify(acervoFiltrado(messages, books))}` : undefined,
     missao: missionContext(), maria: contextoMariaQuiteria(), projeto: contextoSobreProjeto(),
   });
 }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { guardApi } from "@/lib/api-guard";
 
 const DEFAULT_FISH_VOICE_ID = "7f2c0deba7a644589858aae134dcb200";
 
@@ -8,6 +9,8 @@ export const Route = createFileRoute("/api/tts")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const denied = guardApi(request, "tts");
+        if (denied) return denied;
         const key = process.env['UDC_FISH_AUDIO_API_KEY'];
         const gatewayKey = process.env['LOVABLE_API_KEY'];
         const voice = process.env["FISH_VOICE_ID"]?.trim() || DEFAULT_FISH_VOICE_ID;
@@ -30,7 +33,7 @@ export const Route = createFileRoute("/api/tts")({
         resp = await fetch("https://connector-gateway.lovable.dev/udc_fish_audio/v1/tts", {
           method: "POST",
           headers,
-          signal: request.signal,
+          signal: AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
           body: JSON.stringify({
             text,
             reference_id: voice,

@@ -1,41 +1,62 @@
 import { createServerFn } from '@tanstack/react-start';
-import { cleanReply, failedResponse, type AssistantResult } from './assistant-response';
-import { respostaComConselho } from './conselhos-escola';
-import { compactMessages, immediateReply, localThematicReply, quiterioInput, quiterioInstructions } from './quiterio-response';
+import { failedResponse, type AssistantResult } from './assistant-response';
+import { checkApiLimit } from './api-guard';
+import {
+  criarGerarGemini,
+  criarLimitadorUso,
+  responderViaGateway,
+  selecionarProvedor,
+  type GerarResposta,
+} from './quiterio-gateway';
+import { immediateReply, localThematicReply, quiterioInput, quiterioInstructions } from './quiterio-response';
+
+// Protege a cota gratuita: no máximo 12 chamadas de IA por minuto nesta
+// instância do servidor (o teto gratuito do Gemini é por minuto e por dia).
+const limitadorCotaGratuita = criarLimitadorUso(12, 60_000);
 
 // Public assistant: accepts public catalogue fields only; no student/session/database access.
 export const conversarComQuiterio = createServerFn({ method: 'POST' })
   .inputValidator((data: unknown) => quiterioInput.parse(data))
   .handler(async ({ data }): Promise<AssistantResult> => {
+    // Tema da casa responde local, custo zero, sem passar pelo freio pago.
     const immediate = immediateReply(data.messages, data.books);
     if (immediate) return { status: 'ok', reply: immediate, source: 'local' };
-    const previous = data.messages.filter(m => m.role === 'assistant').at(-1)?.content ?? '';
-    let failure = 'invalid_response';
+
+    // Freio da rota paga: mesma origem + limite por endereço.
     try {
-      const { streamResponse, GatewayError } = await import('@lovable.dev/ai-gateway');
-      let reply = '';
-      let completed = false;
-      let filtered = false;
-      try {
-        const stream = await streamResponse({ model: 'openai/gpt-6-astra', instructions: quiterioInstructions(data.messages, data.books), input: compactMessages(data.messages) });
-        for await (const event of stream) {
-          if (event.type === 'response.output_text.delta') reply += event.delta;
-          if (event.type === 'response.completed') completed = true;
-          if (event.type === 'response.refusal.delta') failure = 'refusal';
-          if (event.type === 'response.incomplete' && event.response.incomplete_details?.reason === 'content_filter') filtered = true;
-        }
-      } catch (error) {
-        if (error instanceof GatewayError) {
-          filtered = error.remote?.code === 'content_filter';
-          failure = error.code;
-          console.warn('[Quitério] Serviço de respostas indisponível:', error.code);
-        } else { failure = 'network_error'; }
+      const { getRequest } = await import('@tanstack/react-start/server');
+      const request = getRequest();
+      if (request && checkApiLimit(request, 'chat')) {
+        const local = localThematicReply(data.messages, data.books);
+        return local ? { status: 'ok', reply: local, source: 'local' } : failedResponse('rate_limited');
       }
-      if (filtered || failure === 'refusal') return failedResponse('refusal');
-      if (completed && reply.trim()) return { status: 'ok', reply: respostaComConselho(cleanReply(reply), previous), source: 'ai' };
     } catch {
-      failure = 'network_error';
+      // Sem contexto de requisição (ex.: teste), segue sem o freio por endereço;
+      // o limitador de cota abaixo continua valendo.
     }
-    const local = localThematicReply(data.messages, data.books);
-    return local ? { status: 'ok', reply: local, source: 'local' } : failedResponse(failure);
+
+    // Chave própria gratuita (GEMINI_API_KEY nos Secrets deste projeto) tem
+    // prioridade; sem ela, o gateway Lovable continua como reserva, agora no
+    // modelo leve (QUITERIO_AI_MODEL troca sem novo deploy).
+    const provedor = selecionarProvedor({
+      GEMINI_API_KEY: process.env['GEMINI_API_KEY'],
+      QUITERIO_AI_MODEL: process.env['QUITERIO_AI_MODEL'],
+    });
+    const gerar: GerarResposta =
+      provedor.tipo === 'gemini'
+        ? criarGerarGemini(provedor.chave)
+        : ((await import('@lovable.dev/ai-gateway')).generateResponse as unknown as GerarResposta);
+
+    return responderViaGateway({
+      gerar,
+      messages: data.messages,
+      instructions: quiterioInstructions(data.messages, data.books),
+      respostaAnterior: data.messages.filter((m) => m.role === 'assistant').at(-1)?.content ?? '',
+      modelo: provedor.modelo,
+      antesDeChamar:
+        provedor.tipo === 'gemini'
+          ? () => (limitadorCotaGratuita.tentar() ? undefined : 'rate_limited')
+          : undefined,
+      fallbackLocal: async () => localThematicReply(data.messages, data.books),
+    });
   });
