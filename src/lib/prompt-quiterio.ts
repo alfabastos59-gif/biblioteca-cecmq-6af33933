@@ -85,7 +85,7 @@ export function podeResponderLocalSemIA(messages: MensagemTema[]): boolean {
   if (tema.missao || tema.maria || tema.projeto) return true;
   if (!tema.biblioteca) return false;
   const ultima = norm(messages.filter((m) => m.role === "user").at(-1)?.content ?? "");
-  return /recomend|indic|suger|tem |existe|disponiv|emprest|devolv|prazo|renov|multa|atras|quantos livros|acervo|autor/.test(
+  return /recomend|indic|suger|tem |existe|disponiv|emprest|devolv|prazo|renov|multa|atras|quantos livros|acervo|autor|\bpegar um livro\b(?!\s+de\b)|\bpego um livro\b(?!\s+de\b)/.test(
     ultima,
   );
 }

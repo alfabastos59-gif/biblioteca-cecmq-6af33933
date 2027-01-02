@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MISSION_KNOWLEDGE, missionContext } from '@/lib/quiterio-knowledge';
 import { localQuiterioAnswer } from '@/lib/quiterio-local';
+import { podeResponderLocalSemIA } from '@/lib/prompt-quiterio';
 
 describe('Quitério v4 knowledge adapted to the installed library', () => {
   it('keeps only phases one through five after removing phases six and seven', () => {
@@ -25,5 +26,37 @@ describe('Quitério v4 knowledge adapted to the installed library', () => {
     const reply = localQuiterioAnswer('Quero aventura', [{ title: 'Aventura real', author: 'Autora atual', category: 'Aventura', availableCopies: 1, synopsis: 'Uma aventura no campo' }, { title: 'Aventura emprestada', author: 'Outro autor', category: 'Aventura', availableCopies: 0, synopsis: 'Aventura' }]);
     expect(reply).toContain('Aventura real');
     expect(reply).not.toContain('Aventura emprestada');
+  });
+  it('answers how to borrow a book locally instead of searching synopses', () => {
+    const books = [{ title: 'Livro de coleta', author: 'Autora', category: 'Ciências', availableCopies: 1, synopsis: 'pegar emprestado e coleta seletiva' }];
+    for (const question of [
+      'Como faço para pegar um livro emprestado?',
+      'como pego um livro emprestado?',
+      'como faço um empréstimo?',
+      'quero pegar um livro emprestado',
+      'como faço para pegar um livro?',
+    ]) {
+      const answer = localQuiterioAnswer(question, books);
+      expect(answer).toContain('Catálogo');
+      expect(answer).toContain('2 livros');
+      expect(answer).toContain('7 a 14 dias');
+      expect(answer).toContain('+7 dias');
+      expect(answer).not.toContain('coleta seletiva');
+      expect(podeResponderLocalSemIA([{ role: 'user', content: question }])).toBe(true);
+    }
+  });
+  it('keeps loan deadline and renewal on the history answer', () => {
+    expect(localQuiterioAnswer('qual o prazo de empréstimo?', [])).toContain('Meu Histórico');
+    expect(localQuiterioAnswer('como renovo um livro?', [])).toContain('Renovar +7 dias');
+  });
+  it('keeps real catalogue searches out of the loan answer', () => {
+    const books = [
+      { title: 'Aventura real', author: 'Autora atual', category: 'Aventura', availableCopies: 1, synopsis: 'Uma aventura no campo' },
+      { title: 'Dom Casmurro', author: 'Machado de Assis', category: 'Romance', availableCopies: 2, synopsis: 'Bentinho e Capitu' },
+    ];
+    expect(localQuiterioAnswer('quero um livro de aventura', books)).toContain('Aventura real');
+    expect(localQuiterioAnswer('quero pegar um livro de aventura', books)).toContain('Aventura real');
+    expect(localQuiterioAnswer('tem Dom Casmurro?', books)).toContain('Dom Casmurro');
+    expect(localQuiterioAnswer('livros mais lidos', books)).not.toContain('Passo a passo');
   });
 });
