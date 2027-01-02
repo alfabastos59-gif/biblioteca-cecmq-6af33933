@@ -25,14 +25,11 @@ import {
 } from './authorFunctions';
 import {
   getStoredAuthors,
-  addAuthor,
-  updateAuthor,
   toggleFavoriteAuthor,
   subscribeToAuthorsUpdate,
   findBooksForAuthor
 } from './authorsDatabase';
 import { INITIAL_BOOKS } from '../../app/data/mockData';
-import { AuthorModal } from '../../app/components/AuthorModal';
 import { toast } from 'sonner';
 import { Book } from '../../app/types';
 
@@ -45,8 +42,6 @@ export function AuthorsPage() {
   const [sortBy, setSortBy] = useState<'name_asc' | 'name_desc' | 'quotes_count' | 'period'>('name_asc');
   
   const [selectedAuthor, setSelectedAuthor] = useState<Author | null>(null);
-  const [authorToEdit, setAuthorToEdit] = useState<Author | null>(null);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   
   // Livros do acervo carregados
   const [catalogBooks, setCatalogBooks] = useState<Book[]>(INITIAL_BOOKS);
@@ -144,23 +139,6 @@ export function AuthorsPage() {
     }
     return count;
   }, [bookCountMap]);
-
-  const handleSaveAuthor = (authorData: any) => {
-    if (authorToEdit) {
-      updateAuthor(authorToEdit.id, authorData);
-      toast.success(`Autor "${authorData.name}" atualizado no banco de dados!`);
-      // Se estava com o modal de detalhes aberto, atualiza
-      if (selectedAuthor && selectedAuthor.id === authorToEdit.id) {
-        setSelectedAuthor({ ...selectedAuthor, ...authorData });
-      }
-    } else {
-      const created = addAuthor(authorData);
-      toast.success(`Autor "${created.name}" cadastrado com sucesso!`);
-    }
-    setIsEditModalOpen(false);
-    setAuthorToEdit(null);
-    setAuthorsList(getStoredAuthors());
-  };
 
   const handleQuickFavorite = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
@@ -507,27 +485,12 @@ export function AuthorsPage() {
       <AuthorDetailDialog
         author={selectedAuthor}
         onClose={handleCloseAuthor}
-        onEditAuthor={selectedAuthor?.id?.startsWith('acervo-') ? undefined : (author) => {
-          handleCloseAuthor();
-          setAuthorToEdit(author);
-          setIsEditModalOpen(true);
-        }}
         onSelectBook={(book) => {
           // Navega de volta para a biblioteca com o livro em foco
           window.location.href = `/?bookId=${book.id}`;
         }}
       />
 
-      {/* Modal de Criação / Edição de Autor */}
-      <AuthorModal
-        isOpen={isEditModalOpen}
-        onClose={() => {
-          setIsEditModalOpen(false);
-          setAuthorToEdit(null);
-        }}
-        onSave={handleSaveAuthor}
-        authorToEdit={authorToEdit}
-      />
     </div>
   );
 }

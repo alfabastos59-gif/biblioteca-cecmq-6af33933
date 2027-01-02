@@ -12,7 +12,6 @@ import {
   VolumeX,
   Loader2,
   Share2,
-  Edit2,
   BookmarkCheck,
   ExternalLink,
   Library,
@@ -32,14 +31,12 @@ import { FishSpeechPlayer } from '@/lib/fish-speech';
 interface AuthorDetailDialogProps {
   author: Author | null;
   onClose: () => void;
-  onEditAuthor?: (author: Author) => void;
   onSelectBook?: (book: Book) => void;
 }
 
 export function AuthorDetailDialog({
   author,
   onClose,
-  onEditAuthor,
   onSelectBook
 }: AuthorDetailDialogProps) {
   const [copiedQuoteIndex, setCopiedQuoteIndex] = useState<number | null>(null);
@@ -269,20 +266,6 @@ export function AuthorDetailDialog({
                   </Button>
                 )}
 
-                {onEditAuthor && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      stopSpeech();
-                      onEditAuthor(author);
-                    }}
-                    className="gap-1.5 text-amber-400 hover:bg-amber-500/15"
-                  >
-                    <Edit2 className="size-3.5" />
-                    <span>Editar no Banco</span>
-                  </Button>
-                )}
               </div>
             </div>
           </div>
