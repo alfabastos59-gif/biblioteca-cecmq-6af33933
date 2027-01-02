@@ -25,3 +25,32 @@ describe('Pesquisa pelo nome do autor', () => {
     expect(filterAuthors({ search: 'inexistente', nationality: 'Todas' })).toEqual([]);
   });
 });
+describe('Link direto para a janela do autor', () => {
+  beforeEach(() => localStorage.setItem('cecmq_authors_database_v2', JSON.stringify(authors)));
+  afterEach(() => localStorage.clear());
+
+  it('encontra o autor pelo nome exato, sem exigir acentos ou caixa', async () => {
+    const { findAuthorByName } = await import('@/features/authors/authorFunctions');
+    expect(findAuthorByName('conceicao evaristo')?.id).toBe('conceicao');
+    expect(findAuthorByName('Machado de Assis')?.id).toBe('machado');
+  });
+
+  it('retorna null para autor inexistente, sem erro', async () => {
+    const { findAuthorByName } = await import('@/features/authors/authorFunctions');
+    expect(findAuthorByName('Autor Que Não Existe')).toBeNull();
+    expect(findAuthorByName('')).toBeNull();
+  });
+
+  it('monta a janela do autor do acervo sem ficha, só com dados do catálogo', async () => {
+    const { buildCatalogAuthor } = await import('@/features/authors/authorFunctions');
+    const books = [
+      { id: '1', title: 'Antologia poética', author: 'Cecília Meireles', category: 'Poesia' },
+      { id: '2', title: 'Outro Livro', author: 'Outra Pessoa', category: 'Romance' },
+    ] as never[];
+    const author = buildCatalogAuthor('Cecília Meireles', books);
+    expect(author?.name).toBe('Cecília Meireles');
+    expect(author?.bio).toContain('Antologia poética');
+    expect(author?.bio).not.toContain('Outro Livro');
+    expect(buildCatalogAuthor('Sem Livros', books)).toBeNull();
+  });
+});

@@ -38,7 +38,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
 
       {/* Modal Container: Compacto e equilibrado na tela */}
       <div
-        className={`relative z-10 w-full max-w-lg sm:max-w-xl border rounded-2xl p-4 sm:p-5 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200 ${
+        className={`relative z-10 w-full min-w-0 max-w-lg sm:max-w-xl border rounded-2xl p-4 sm:p-5 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200 ${
           isDark
             ? 'bg-[#13072b] border-[#3e196e] text-white shadow-[0_20px_50px_rgba(0,0,0,0.7)]'
             : 'bg-white border-slate-200 text-slate-900'
@@ -58,7 +58,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
           <X className="w-4 h-4" />
         </button>
 
-        <div className="overflow-y-auto pr-1 space-y-3.5">
+        <div className="overflow-y-auto overflow-x-hidden pr-1 space-y-3.5 min-w-0 max-w-full">
           {/* Top Header: Capa compacta + Título, Autor e Status */}
           <div className="flex gap-3.5 sm:gap-4 items-start">
             {/* Capa com proporção 3:4 compacta */}
@@ -78,7 +78,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               />
               <div className="absolute top-1.5 left-1.5">
                 <span
-                  className={`text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs ${
+                  className={`block max-w-full truncate whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-md shadow-xs ${
                     book.status === 'disponivel'
                       ? 'bg-emerald-500 text-white'
                       : book.status === 'reservado'
@@ -112,7 +112,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                 {book.title}
               </h2>
               <a
-                href="/autores"
+                href={`/autores?autor=${encodeURIComponent(book.author)}`}
                 className={`inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold mb-1.5 hover:underline cursor-pointer ${
                   isDark ? 'text-amber-300 hover:text-amber-200' : 'text-amber-700 hover:text-amber-900'
                 }`}
@@ -145,29 +145,29 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               isDark ? 'bg-[#0f0422] border-[#2f1155]' : 'bg-slate-50 border-slate-200'
             }`}
           >
-            <div>
+            <div className="min-w-0">
               <span className="block text-[10px] uppercase font-bold text-slate-400">Ano</span>
               <span className="font-semibold text-white">{book.year}</span>
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="block text-[10px] uppercase font-bold text-slate-400">Páginas</span>
               <span className="font-semibold text-white">{book.pages}</span>
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="block text-[10px] uppercase font-bold text-slate-400">Editora</span>
-              <span className="font-semibold truncate block text-white" title={book.publisher}>
+              <span className="font-semibold block break-words text-white" title={book.publisher}>
                 {book.publisher}
               </span>
             </div>
-            <div>
+            <div className="min-w-0">
               <span className="block text-[10px] uppercase font-bold text-slate-400">Local</span>
               <button
                 onClick={handleCopyLocation}
                 title="Clique para copiar a localização"
-                className="font-semibold text-purple-300 hover:text-purple-200 flex items-center gap-1 truncate text-left cursor-pointer"
+                className="font-semibold text-purple-300 hover:text-purple-200 flex w-full min-w-0 items-start gap-1 text-left cursor-pointer"
               >
                 <MapPin className="w-3 h-3 shrink-0 text-purple-400" />
-                <span className="truncate">{book.location}</span>
+                <span className="min-w-0 break-words">{book.location}</span>
                 {copied && <Check className="w-3 h-3 text-emerald-400 shrink-0" />}
               </button>
             </div>

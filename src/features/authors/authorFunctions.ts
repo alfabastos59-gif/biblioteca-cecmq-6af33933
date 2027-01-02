@@ -103,3 +103,48 @@ export function filterAuthors({
     return a.name.localeCompare(b.name, 'pt-BR');
   });
 }
+
+/**
+ * Localiza um autor pelo nome (link direto ?autor=Nome): primeiro a
+ * correspondência exata sem acentos/caixa; se não houver, aceita a
+ * correspondência por termos apenas quando ela é única. Sem autor, null.
+ */
+export function findAuthorByName(name: string, authors: Author[] = getStoredAuthors()): Author | null {
+  const target = normalizeAuthorText(name || '');
+  if (!target) return null;
+  const active = authors.filter((a) => a.active !== false);
+  const exact = active.find((a) => normalizeAuthorText(a.name) === target);
+  if (exact) return exact;
+  const partial = active.filter((a) => matchesAuthorName(a.name, name));
+  return partial.length === 1 ? partial[0] : null;
+}
+
+/**
+ * Autor presente no acervo mas ainda sem ficha no banco de autores:
+ * monta a janela do autor só com dados reais do catálogo (obras e
+ * categorias), sem inventar biografia. Retorna null se ele não tiver
+ * nenhum livro no acervo.
+ */
+export function buildCatalogAuthor(name: string, books: Book[]): Author | null {
+  const cleanName = (name || '').trim();
+  if (!cleanName) return null;
+  const authorBooks = findBooksForAuthor(cleanName, books || []);
+  if (authorBooks.length === 0) return null;
+  const titles = authorBooks.map((b) => `"${b.title}"`).join(', ');
+  const categories = [...new Set(authorBooks.map((b) => b.category).filter(Boolean))].join(', ');
+  return {
+    id: `acervo-${normalizeAuthorText(cleanName).replace(/[^a-z0-9]+/g, '-')}`,
+    name: cleanName,
+    role: 'Autor(a) do acervo',
+    nationality: '',
+    tag: 'Acervo CECMQ',
+    bio:
+      `${cleanName} é autor(a) de ${titles} ` +
+      `${authorBooks.length === 1 ? 'presente' : 'presentes'} no acervo da Biblioteca Maria Quitéria` +
+      `${categories ? `, na(s) categoria(s) ${categories}` : ''}. ` +
+      'A biografia detalhada ainda está em catalogação pela equipe da biblioteca.',
+    featuredQuote: '',
+    additionalQuotes: [],
+    active: true,
+  };
+}

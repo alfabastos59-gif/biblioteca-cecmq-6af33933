@@ -17,10 +17,11 @@ export default function App() {
       if (!target) return;
       const href = target.getAttribute('href');
       if (!href) return;
-      if (href === '/autores' || href === '/' || href.startsWith('/?')) {
+      if (href === '/autores' || href.startsWith('/autores?') || href === '/' || href.startsWith('/?')) {
         e.preventDefault();
         window.history.pushState(null, '', href);
         setCurrentPath(window.location.pathname);
+        window.dispatchEvent(new Event('cecmq:navigate'));
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };

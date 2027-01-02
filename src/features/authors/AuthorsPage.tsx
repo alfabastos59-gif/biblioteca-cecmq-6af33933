@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -19,6 +19,8 @@ import {
   filterAuthors,
   listAuthorNationalities,
   authorInitial,
+  findAuthorByName,
+  buildCatalogAuthor,
   type Author
 } from './authorFunctions';
 import {
@@ -69,6 +71,38 @@ export function AuthorsPage() {
     });
     return () => unsubscribe();
   }, []);
+
+  // Link direto /autores?autor=Nome: abre já a janela daquele autor.
+  // Sem autor correspondente, fica na página de Autores normalmente.
+  const openedFromUrlRef = useRef<string | null>(null);
+  useEffect(() => {
+    const openFromUrl = () => {
+      const name = new URLSearchParams(window.location.search).get('autor');
+      if (!name || openedFromUrlRef.current === name) return;
+      const author =
+        findAuthorByName(name, getStoredAuthors()) || buildCatalogAuthor(name, catalogBooks);
+      if (author) {
+        openedFromUrlRef.current = name;
+        setSelectedAuthor(author);
+      }
+    };
+    openFromUrl();
+    window.addEventListener('popstate', openFromUrl);
+    window.addEventListener('cecmq:navigate', openFromUrl);
+    return () => {
+      window.removeEventListener('popstate', openFromUrl);
+      window.removeEventListener('cecmq:navigate', openFromUrl);
+    };
+  }, [catalogBooks]);
+
+  // Fechar a janela limpa o ?autor= da URL para voltar/atualizar não reabrir.
+  const handleCloseAuthor = () => {
+    setSelectedAuthor(null);
+    openedFromUrlRef.current = null;
+    if (new URLSearchParams(window.location.search).has('autor')) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  };
 
   const nationalities = useMemo(() => listAuthorNationalities(), [authorsList]);
   const favoritesCount = useMemo(() => authorsList.filter((a) => a.isFavorite).length, [authorsList]);
@@ -472,9 +506,9 @@ export function AuthorsPage() {
       {/* Modal de Detalhes do Autor */}
       <AuthorDetailDialog
         author={selectedAuthor}
-        onClose={() => setSelectedAuthor(null)}
-        onEditAuthor={(author) => {
-          setSelectedAuthor(null);
+        onClose={handleCloseAuthor}
+        onEditAuthor={selectedAuthor?.id?.startsWith('acervo-') ? undefined : (author) => {
+          handleCloseAuthor();
           setAuthorToEdit(author);
           setIsEditModalOpen(true);
         }}
