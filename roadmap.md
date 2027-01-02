@@ -19,14 +19,14 @@
 - [x] Adicionar botão Indexação no painel ADM para reconstruir a busca local de livros e autores sem modificar cadastros.
 
 # Direção visual editorial — primeira etapa
-- [ ] Renovar cabeçalho e navegação sem remover acessos.
-- [ ] Apresentar capas como coleção editorial no início e no catálogo.
-- [ ] Integrar rodapé e verificar navegação, livros e Quitério no computador e celular.
+- [x] Renovar cabeçalho e navegação sem remover acessos.
+- [x] Apresentar capas como coleção editorial no início e no catálogo.
+- [x] Integrar rodapé e verificar navegação, livros e Quitério no computador e celular.
 
 # Quitério — repositório gatquiterio15
 - [x] Analisar repositório sem importar seu catálogo ou substituir o jogo atual.
 - [x] Manter somente acervo e conhecimentos: usuário recusou pesquisa externa.
-- [ ] Integrar respostas locais curadas, conselhos escolares, tratamento honesto de falhas e repetição manual.
-- [ ] Aplicar visual azul do repositório ao diálogo do Quitério, sem alterar o restante da biblioteca.
-- [ ] Integrar transcrição parcial com encerramento seguro, preservar Fish Audio e verificar voz e interrupção.
-- [ ] Verificar diálogo, catálogo e apresentação no computador e celular; salvar alterações.
+- [x] Integrar respostas locais curadas, conselhos escolares, tratamento honesto de falhas e repetição manual.
+- [x] Aplicar visual azul do repositório ao diálogo do Quitério, sem alterar o restante da biblioteca.
+- [x] Integrar transcrição parcial com encerramento seguro, preservar Fish Audio e verificar voz e interrupção.
+- [x] Verificar diálogo, catálogo e apresentação no computador e celular; salvar alterações.

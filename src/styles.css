@@ -7,7 +7,7 @@
   --color-foreground: var(--quiterio-foreground);
   --color-secondary: var(--quiterio-secondary);
   --color-primary: var(--quiterio-primary);
-  --color-primary-foreground: var(--quiterio-foreground);
+  --color-primary-foreground: var(--quiterio-primary-foreground, var(--quiterio-foreground));
   --color-muted-foreground: var(--quiterio-muted);
   --color-input: var(--quiterio-border);
   --color-border: var(--quiterio-border);
@@ -102,12 +102,24 @@
   --quiterio-glow: oklch(0.8 0.15 220 / 55%);
   --quiterio-glow-soft: oklch(0.8 0.15 220 / 18%);
   --quiterio-grid-line: oklch(0.8 0.15 220 / 7%);
+  --quiterio-background: var(--color-background);
+  --quiterio-foreground: var(--color-foreground);
+  --quiterio-secondary: var(--color-secondary);
+  --quiterio-primary: var(--color-primary);
+  --quiterio-primary-foreground: var(--color-primary-foreground);
+  --quiterio-muted: var(--color-muted-foreground);
+  --quiterio-border: var(--color-border);
+  --quiterio-error: var(--color-destructive);
   box-shadow: 0 0 24px var(--quiterio-glow-soft), inset 0 0 18px var(--quiterio-glow-soft);
 }
 .quiterio-window.neon-grid { background-image: radial-gradient(ellipse at top, var(--quiterio-glow-soft), transparent 60%), linear-gradient(var(--quiterio-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--quiterio-grid-line) 1px, transparent 1px); background-size: 100% 100%, 32px 32px, 32px 32px; }
 .quiterio-window .neon-text { color: var(--color-primary); text-shadow: 0 0 12px var(--quiterio-glow); }
 .quiterio-window .neon-chip { border: 1px solid var(--color-border); background: var(--color-secondary); box-shadow: 0 0 10px var(--quiterio-glow-soft); }
 .quiterio-window .neon-bubble { background: var(--color-secondary); border: 1px solid var(--color-border); }
+.quiterio-window .neon-panel { background: color-mix(in oklab, var(--color-background) 85%, transparent); border: 1px solid var(--color-border); box-shadow: 0 0 24px var(--quiterio-glow-soft), inset 0 0 18px var(--quiterio-glow-soft); }
+.quiterio-agent-layout { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
+@media (min-width: 768px) { .quiterio-agent-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); gap: 32px; } }
+@media (prefers-reduced-motion: reduce) { .quiterio-window, .quiterio-window .animate-pulse { animation: none; transition: none; } }
 .quiterio-window .neon-send { box-shadow: 0 0 16px var(--quiterio-glow); }
 .quiterio-window [data-streamdown] { overflow-wrap: anywhere; }
 .quiterio-backdrop { background: var(--quiterio-overlay); }
