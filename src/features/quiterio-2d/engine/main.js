@@ -10,7 +10,7 @@ let hudSig='',numShow=0,numTarget=0,prevH={score:0,hearts:3,done:0,got:0};
 function bump(el,c='bump'){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
 function hudUpdate(){const done=Object.keys(PROG.done).filter(k=>PROG.done[k]>=0).length,run=phase=='run',p=Math.min(1,cat.x/GOAL_X);
  const sig=[score,hearts,got,done,ST&&ST.name,run,Math.floor(p*20),PROG.bonus||0,curPh,puff?puff.hp+puff.state:'',forestHp,kidsIn].join('|');if(sig==hudSig)return;hudSig=sig;document.body.classList.toggle('mode-run',run);
- $('phn').textContent=run?'Fase '+curPh+' · '+PH.n+(PH.kids?'  🧒 '+kidsIn+'/'+PH.kids:'')+(PH.sonic?'  '+'🌳'.repeat(Math.max(0,forestHp))+'🪵'.repeat(3-Math.max(0,forestHp)):'')+(puff&&puff.state=='follow'?'  🐱'+'💗'.repeat(Math.max(0,puff.hp))+'🤍'.repeat(3-Math.max(0,puff.hp)):''):'';$('n3').textContent=PROG.bonus||0;$('tst').hidden=!(TESTE&&ST);$('pan').hidden=!run;$('bar').hidden=!run;$('mini').hidden=run;$('pad').className='run'+(PH.sonic?' son':'')+(PH.lanes?' lanes':'');$('pad').hidden=!(TOUCH&&run&&ST);$('aI').textContent=run?'⬆️':'✅';$('aT').textContent=run?'PULAR':'ESCOLHER';const nm=ST?ST.name:'',ini=(nm[0]||'?').toUpperCase();$('nm').textContent=nm;$('nm2').textContent=nm;$('av').textContent=ini;$('av2').textContent=ini;
+ $('phn').textContent=run?'Fase '+curPh+' · '+PH.n+(PH.kids?'  🧒 '+kidsIn+'/'+PH.kids:'')+(PH.sonic?'  '+'🌳'.repeat(Math.max(0,forestHp))+'🪵'.repeat(3-Math.max(0,forestHp)):'')+(puff&&puff.state=='follow'?'  🐱'+'💗'.repeat(Math.max(0,puff.hp))+'🤍'.repeat(3-Math.max(0,puff.hp)):''):'';$('n3').textContent=PROG.bonus||0;$('pan').hidden=!run;$('bar').hidden=!run;$('mini').hidden=run;$('pad').className='run'+(PH.sonic?' son':'')+(PH.lanes?' lanes':'');$('pad').hidden=!(TOUCH&&run&&ST);$('aI').textContent=run?'⬆️':'✅';$('aT').textContent=run?'PULAR':'ESCOLHER';const nm=ST?ST.name:'',ini=(nm[0]||'?').toUpperCase();$('nm').textContent=nm;$('nm2').textContent=nm;$('av').textContent=ini;$('av2').textContent=ini;
  if(score>prevH.score){bump($('num'));bump($('n2'))}numTarget=score;
  $('c2').textContent=Math.max(0,hearts);if(hearts<prevH.hearts){bump($('c2').parentNode,'hurt');bump($('hh'),'hurt')}
  $('hh').textContent=$('bhh').textContent='❤️'.repeat(Math.max(0,hearts))+'🖤'.repeat(Math.max(0,3-hearts));
@@ -48,7 +48,7 @@ function hubSay(){const b=PROG.bonus||0;if(!ST)return say('Olá, amigo leitor(a)
  else say('Olá, '+ST.name+'! '+(ST.pend.length?'Devolva "'+BK[ST.pend[0]].t+'" para liberar as perguntas do seu livro e ganhar bônus! Enquanto isso, treine nestes temas.':'Pegue um livro emprestado, leia e devolva para liberar as perguntas e os bônus! Enquanto isso, treine nestes temas.'),12)}
 function startGame(){document.getElementById('login').hidden=true;checkRot();$('hud').hidden=false;score=PROG.pts;hearts=3;enterHub()}
 function loadProg(){PROG=INITIAL_PROGRESS;PROG.done=PROG.done||{};PROG.bonus=PROG.bonus||0;PROG.unlocked=PROG.unlocked||1}
-function saveProg(){if(!ST||testPh)return;PROG.pts=score;emit('save',{progress:PROG})}
+function saveProg(){if(!ST)return;PROG.pts=score;emit('save',{progress:PROG})}
 setNav('');
 
 // ===================== FASES DO QUITÉRIO =====================
@@ -161,8 +161,6 @@ function puffDraw(u,f,T,mode){const s=S.puff,im=img.puff,h=24*u,w=h*s.w/s.h;ctx.
  else if(mode==1){rot=Math.sin(T*35)*.025;bob=-Math.abs(Math.sin(T*3))*1.2*u}
  else{bob=-Math.abs(Math.sin(T*6))*7*u;rot=Math.sin(T*12)*.1}
  ctx.translate(0,bob);ctx.rotate(rot);ctx.scale(1,sq);ctx.drawImage(im,-w/2,-h,w,h);ctx.restore()}
-const TESTE=true;let testPh=0;
-(function(){const box=document.querySelector('#tp>div'),x=$('tpx');PHASES.forEach((f,i)=>{const b=document.createElement('button');b.textContent='Fase '+(i+1)+' · '+f.ico+' '+f.n;b.onclick=()=>{$('tp').hidden=true;go(()=>{testPh=i+1;restart()})};box.insertBefore(b,x)});x.onclick=()=>{$('tp').hidden=true};$('tst').onclick=()=>{ac();$('tp').hidden=false}})();
 
 let forestHp=3,falls=[],waves=[],sonicCd=0,shk=0;
 function treeFall(e){forestHp--;falls.push({x:e.x-20,t:0});fl.push({x:e.x,y:0,t:0,s:'🌳💥'});blip(160,60,.3,'sawtooth',.25);shk=.5;

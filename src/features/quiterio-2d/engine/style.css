@@ -84,11 +84,6 @@ body.touch #nav{font-size:12px;padding:7px 12px}
 #pad.lib .u{left:50px;bottom:calc(90px + env(safe-area-inset-bottom,0px))}#pad.lib .d{left:50px;bottom:calc(6px + env(safe-area-inset-bottom,0px))}
 body.touch #nav{font-size:11px;padding:5px 10px}}
 .phn{font-size:12px;font-weight:700;color:var(--mission-visual-32);margin-top:1px;position:relative;min-height:14px}
-#tst{position:fixed;left:12px;bottom:56px;z-index:7;border:0;border-radius:99px;padding:8px 14px;background:var(--mission-visual-56);color:var(--mission-visual-7);font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 3px 10px var(--mission-visual-57)}#tst[hidden]{display:none}
-body.touch #tst{bottom:auto;top:calc(52px + env(safe-area-inset-top,0px))}
-#tp{position:fixed;inset:0;z-index:40;background:var(--mission-visual-58);display:flex;align-items:center;justify-content:center;padding:12px}#tp[hidden]{display:none}
-#tp>div{background:var(--hud);color:var(--hudt);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px;min-width:250px;max-height:94vh;overflow:auto;box-shadow:0 10px 40px var(--mission-visual-59)}
-#tp b{font-size:18px;text-align:center}#tp button{border:0;border-radius:12px;padding:10px 14px;background:var(--mission-visual-6);color:var(--mission-visual-7);font-weight:700;font-size:15px;cursor:pointer;text-align:left}#tp button.x{background:var(--mission-visual-60);color:var(--hudt);text-align:center}
 
 /* ===== HUD novo (barra escura no topo + botão "Ir para a biblioteca") ===== */
 #hud{left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));width:auto;transform:none!important;gap:8px;align-items:stretch}
@@ -112,11 +107,10 @@ body.touch #tst{bottom:auto;top:calc(52px + env(safe-area-inset-top,0px))}
 @media (max-height:480px){#bar{height:38px}#bar .bi{font-size:18px}#bar .bi b{font-size:18px}#bar .pi{width:28px;height:28px;font-size:15px}#nav{font-size:14px;padding:8px 14px}}
 
 
-[hidden]{display:none!important}*{box-sizing:border-box}#done{width:min(92vw,540px);max-height:75vh;overflow:auto;border-radius:8px}#tp>div{border-radius:8px}#mini{max-width:100%;flex-wrap:wrap;justify-content:flex-end}#mini b{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nav{max-width:calc(100vw - 28px);white-space:normal}#tp>div{max-height:90vh}#dd{overflow-wrap:anywhere}
+[hidden]{display:none!important}*{box-sizing:border-box}#done{width:min(92vw,540px);max-height:75vh;overflow:auto;border-radius:8px}#mini{max-width:100%;flex-wrap:wrap;justify-content:flex-end}#mini b{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nav{max-width:calc(100vw - 28px);white-space:normal}#dd{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-body.touch #nav{top:auto;bottom:12px}body.touch #tst{top:auto;bottom:62px}
+body.touch #nav{top:auto;bottom:12px}
 body.touch.mode-run #nav{top:76px;bottom:auto;font-size:12px;padding:7px 10px}
-body.touch.mode-run #tst{top:114px;bottom:auto}
 #pad.run.lanes .u,#pad.run.lanes .d{display:flex;width:44px;height:44px;left:54px}
 #pad.run.lanes .u{bottom:108px}#pad.run.lanes .d{bottom:12px}
 #pad.run.lanes .l,#pad.run.lanes .r{width:44px;height:44px;bottom:60px}

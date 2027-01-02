@@ -49,7 +49,7 @@ function mkHub(){lib.kind='hub';
   if(bs.length>1)bs.push({key:'mix',title:'Desafio Surpresa',sub:'Todos os seus livros',icon:'🎲',col:'#e0457b',mix:1,hv:0,dw:0});lib.cards=bs}
  else lib.cards=CATS.map((c,i)=>({key:'c'+i,title:c.n,icon:c.i,col:c.c,cat:i,hv:0,dw:0}));
  lib.hubKeys=lib.cards.map(c=>c.key)}
-function enterHub(){if(testPh)score=PROG.pts;chain=false;testPh=0;hintT=0;lib.at=0;phase='hub';over=false;lib.mode='hub';lib.t=0;lib.sel=-1;lib.went=false;mkHub();hc.x=W*.12;hc.y=H*.94;hc.vx=hc.vy=0;hc.tx=null;hc.dir=1;hc.idle=0;
+function enterHub(){chain=false;hintT=0;lib.at=0;phase='hub';over=false;lib.mode='hub';lib.t=0;lib.sel=-1;lib.went=false;mkHub();hc.x=W*.12;hc.y=H*.94;hc.vx=hc.vy=0;hc.tx=null;hc.dir=1;hc.idle=0;
  document.getElementById('prog').style.display='none';hearts=3;setNav((PROG.bonus||0)>0?'🎮 Jogar com o Quitério · Fase '+Math.min(PROG.unlocked||1,PHASES.length)+' (🎟️ '+PROG.bonus+')':'',()=>go(restart));hubSay();saveProg()}
 function backHub(){document.getElementById('done').hidden=true;enterHub()}
 function startQuiz(i){const c=lib.cards[i];let qs;
