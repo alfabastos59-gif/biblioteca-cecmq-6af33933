@@ -1,5 +1,5 @@
 // @ts-nocheck
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Feather,
@@ -10,6 +10,7 @@ import {
   Check,
   Volume2,
   VolumeX,
+  Loader2,
   Share2,
   Edit2,
   BookmarkCheck,
@@ -26,6 +27,7 @@ import { toggleFavoriteAuthor, isAuthorFavorite, findBooksForAuthor } from './au
 import { AuthorPortrait } from './AuthorPortrait';
 import { INITIAL_BOOKS } from '../../app/data/mockData';
 import { Book } from '../../app/types';
+import { FishSpeechPlayer } from '@/lib/fish-speech';
 
 interface AuthorDetailDialogProps {
   author: Author | null;
@@ -42,10 +44,20 @@ export function AuthorDetailDialog({
 }: AuthorDetailDialogProps) {
   const [copiedQuoteIndex, setCopiedQuoteIndex] = useState<number | null>(null);
   const [copiedBio, setCopiedBio] = useState(false);
-  const [speakingIndex, setSpeakingIndex] = useState<number | null>(null);
-  const [speakingBio, setSpeakingBio] = useState(false);
+  const [speechTarget, setSpeechTarget] = useState<number | 'bio' | null>(null);
+  const [speechPhase, setSpeechPhase] = useState<'loading' | 'playing' | null>(null);
+  const speechPlayerRef = useRef<FishSpeechPlayer | null>(null);
+  if (!speechPlayerRef.current) speechPlayerRef.current = new FishSpeechPlayer();
+  const speechTokenRef = useRef(0);
   const [isFav, setIsFav] = useState(false);
   const [libraryBooks, setLibraryBooks] = useState<Book[]>([]);
+
+  // Trocar de autor ou fechar a janela para qualquer voz em andamento.
+  useEffect(() => {
+    stopSpeech();
+  }, [author?.id]);
+
+  useEffect(() => () => speechPlayerRef.current?.stop(), []);
 
   useEffect(() => {
     if (author) {
@@ -71,11 +83,10 @@ export function AuthorDetailDialog({
   }, [author]);
 
   const stopSpeech = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setSpeakingIndex(null);
-      setSpeakingBio(false);
-    }
+    speechTokenRef.current++;
+    speechPlayerRef.current?.stop();
+    setSpeechTarget(null);
+    setSpeechPhase(null);
   };
 
   const handleToggleFavorite = () => {
@@ -109,39 +120,35 @@ export function AuthorDetailDialog({
     });
   };
 
-  const handleSpeak = (text: string, index: number | 'bio') => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      toast.error('Síntese de voz não suportada pelo seu navegador.');
-      return;
-    }
-
-    if ((index === 'bio' && speakingBio) || (typeof index === 'number' && speakingIndex === index)) {
+  // "Ouvir Bio" (e ouvir citação) com a voz do Quitério (Fish Audio, mesma
+  // rota /api/tts do agente). Se a Fish estiver indisponível, cai para a voz
+  // do navegador como antes, avisando discretamente.
+  const handleSpeak = async (text: string, index: number | 'bio') => {
+    if (speechTarget === index) {
       stopSpeech();
       return;
     }
-
-    stopSpeech();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'pt-BR';
-    utterance.rate = 0.95;
-
-    utterance.onend = () => {
-      setSpeakingIndex(null);
-      setSpeakingBio(false);
-    };
-
-    utterance.onerror = () => {
-      setSpeakingIndex(null);
-      setSpeakingBio(false);
-    };
-
-    if (index === 'bio') {
-      setSpeakingBio(true);
-    } else {
-      setSpeakingIndex(index);
+    const token = ++speechTokenRef.current;
+    setSpeechTarget(index);
+    setSpeechPhase('loading');
+    let fallbackNotified = false;
+    const outcome = await speechPlayerRef.current.speak(text, {
+      onState: (phase) => {
+        if (token === speechTokenRef.current) setSpeechPhase(phase);
+      },
+      onFallback: () => {
+        if (!fallbackNotified) {
+          fallbackNotified = true;
+          toast.info('Voz do Quitério indisponível agora; usando a voz do navegador.');
+        }
+      },
+    });
+    if (token !== speechTokenRef.current) return;
+    setSpeechTarget(null);
+    setSpeechPhase(null);
+    if (outcome === 'unavailable') {
+      toast.error('Síntese de voz não suportada pelo seu navegador.');
     }
-
-    window.speechSynthesis.speak(utterance);
   };
 
   if (!author) return null;
@@ -243,7 +250,12 @@ export function AuthorDetailDialog({
                     onClick={() => handleSpeak(author.bio, 'bio')}
                     className="gap-1.5 border-purple-700/50 text-slate-300 hover:text-white hover:bg-purple-900/40"
                   >
-                    {speakingBio ? (
+                    {speechTarget === 'bio' && speechPhase === 'loading' ? (
+                      <>
+                        <Loader2 className="size-4 text-amber-400 animate-spin" />
+                        <span>Carregando voz…</span>
+                      </>
+                    ) : speechTarget === 'bio' ? (
                       <>
                         <VolumeX className="size-4 text-rose-400 animate-pulse" />
                         <span>Parar Voz</span>
@@ -407,12 +419,14 @@ export function AuthorDetailDialog({
                               className="h-8 gap-1 px-2 text-xs text-slate-300 hover:text-amber-300 hover:bg-purple-900/40"
                               title="Ouvir citação com voz"
                             >
-                              {speakingIndex === idx ? (
+                              {speechTarget === idx && speechPhase === 'loading' ? (
+                                <Loader2 className="size-3.5 animate-spin" />
+                              ) : speechTarget === idx ? (
                                 <VolumeX className="size-3.5 text-rose-400 animate-pulse" />
                               ) : (
                                 <Volume2 className="size-3.5" />
                               )}
-                              <span>{speakingIndex === idx ? 'Parar' : 'Ouvir'}</span>
+                              <span>{speechTarget === idx ? 'Parar' : 'Ouvir'}</span>
                             </Button>
 
                             <Button
