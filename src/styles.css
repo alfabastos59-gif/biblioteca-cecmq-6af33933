@@ -40,7 +40,6 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 .editorial-header, .editorial-collection, .editorial-catalog, .editorial-footer { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: 0; }
-.editorial-header { background: var(--editorial-paper); color: var(--editorial-ink); border-bottom: 1px solid var(--editorial-line); }
 .editorial-brand { white-space: normal; height: auto; text-align: left; justify-content: flex-start; padding: 0; }
 .editorial-brand:hover { background: transparent; }
 .editorial-nav { border-radius: 0; color: var(--editorial-muted); height: 48px; padding: 0 12px; border-bottom: 2px solid transparent; }
@@ -50,6 +49,86 @@
 .editorial-action:hover { background: var(--editorial-ink); }
 .editorial-icon { color: var(--editorial-ink); }
 .editorial-icon:hover { background: var(--editorial-shelf); }
+/* Cabeçalho e menu na identidade visual da janela do Agente Quitério.
+   Regras restritas a .editorial-header: páginas, rodapé e agente intactos. */
+.editorial-header {
+  --menu-neon-bg: oklch(0.14 0.04 255);
+  --menu-neon-panel: oklch(0.23 0.06 250);
+  --menu-neon-cyan: oklch(0.8 0.15 220);
+  --menu-neon-cyan-dark: oklch(0.15 0.04 255);
+  --menu-neon-text: oklch(0.95 0.03 220);
+  --menu-neon-muted: oklch(0.78 0.05 230);
+  --menu-neon-border: oklch(0.8 0.15 220 / 35%);
+  --menu-neon-glow: oklch(0.8 0.15 220 / 55%);
+  --menu-neon-glow-soft: oklch(0.8 0.15 220 / 18%);
+  --menu-neon-grid-line: oklch(0.8 0.15 220 / 7%);
+  background-color: var(--menu-neon-bg);
+  background-image: radial-gradient(ellipse at top, var(--menu-neon-glow-soft), transparent 60%), linear-gradient(var(--menu-neon-grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--menu-neon-grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 32px 32px, 32px 32px;
+  color: var(--menu-neon-text);
+  border-bottom: 1px solid var(--menu-neon-border);
+  box-shadow: 0 0 24px var(--menu-neon-glow-soft), inset 0 0 18px var(--menu-neon-glow-soft);
+}
+.editorial-header .editorial-brand { white-space: normal; height: auto; text-align: left; justify-content: flex-start; padding: 0; color: var(--menu-neon-text); }
+.editorial-header .editorial-brand:hover { background: transparent; }
+.editorial-header .editorial-brand img { filter: drop-shadow(0 0 10px var(--menu-neon-glow)); }
+.editorial-header .editorial-brand > span > span:first-child { color: var(--menu-neon-muted); font-family: 'Poppins', sans-serif; letter-spacing: 0.12em; }
+/* Título igual ao "Agente Quitério" da janela do agente: Poppins semibold ciano com brilho neon. */
+.editorial-header .editorial-brand > span > span:last-child {
+  color: var(--menu-neon-cyan);
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: clamp(1rem, 4.6vw, 1.5rem);
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-shadow: 0 0 12px var(--menu-neon-glow);
+}
+.editorial-header nav, .editorial-header #library-mobile-menu { border-color: var(--menu-neon-border); }
+.editorial-header nav[aria-label='Navegação principal'] { gap: 6px; padding-block: 6px; }
+.editorial-header nav[aria-label='Navegação móvel'] { gap: 8px; }
+.editorial-header .editorial-nav {
+  border-radius: 999px;
+  border: 1px solid var(--menu-neon-border);
+  background: color-mix(in oklab, var(--menu-neon-panel) 72%, transparent);
+  color: var(--menu-neon-text);
+  height: 40px;
+  padding: 0 14px;
+  transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.editorial-header .editorial-nav:hover { background: var(--menu-neon-glow-soft); color: var(--menu-neon-text); box-shadow: 0 0 14px var(--menu-neon-glow-soft); }
+.editorial-header .editorial-nav[aria-current='page'] {
+  background: var(--menu-neon-cyan);
+  border-color: var(--menu-neon-cyan);
+  color: var(--menu-neon-cyan-dark);
+  font-weight: 600;
+  box-shadow: 0 0 16px var(--menu-neon-glow);
+}
+.editorial-header .editorial-action {
+  background: var(--menu-neon-cyan);
+  color: var(--menu-neon-cyan-dark);
+  border: 1px solid var(--menu-neon-cyan);
+  border-radius: 999px;
+  font-weight: 600;
+  box-shadow: 0 0 16px var(--menu-neon-glow);
+  transition: box-shadow 160ms var(--ease-out), filter 160ms var(--ease-out);
+}
+.editorial-header .editorial-action:hover { background: var(--menu-neon-cyan); color: var(--menu-neon-cyan-dark); filter: brightness(1.08); box-shadow: 0 0 22px var(--menu-neon-glow); }
+.editorial-header .editorial-icon {
+  color: var(--menu-neon-text);
+  border: 1px solid var(--menu-neon-border);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--menu-neon-panel) 72%, transparent);
+  transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.editorial-header .editorial-icon:hover { background: var(--menu-neon-glow-soft); color: var(--menu-neon-text); box-shadow: 0 0 14px var(--menu-neon-glow-soft); }
+.editorial-header :is(.editorial-brand, .editorial-nav, .editorial-action, .editorial-icon):focus-visible {
+  outline: 2px solid var(--menu-neon-cyan);
+  outline-offset: 3px;
+  box-shadow: 0 0 16px var(--menu-neon-glow);
+}
+@media (prefers-reduced-motion: reduce) {
+  .editorial-header .editorial-nav, .editorial-header .editorial-action, .editorial-header .editorial-icon { transition: none; }
+}
 .editorial-collection { position: relative; isolation: isolate; padding: 36px 0; color: var(--editorial-ink); }
 .editorial-collection::before { content: ''; position: absolute; inset: 0 calc((100% - 100vw) / 2); z-index: -1; background: var(--editorial-paper); border-block: 1px solid var(--editorial-line); }
 .editorial-catalog { background: var(--editorial-paper); color: var(--editorial-ink); position: relative; }
