@@ -1,30 +1,38 @@
 import { cleanReply } from "./assistant-response";
 import { respostaCurta } from "./conversa-direta";
 
-/** One brief school-care reminder per answer, independent of the AI provider. */
-export const CONSELHOS_ESCOLA = [
+/**
+ * Conselhos de limpeza/organização que versões anteriores anexavam ao fim de
+ * quase toda resposta. Eliel pediu a retirada (2027-01-02): o agente não dá
+ * mais esses conselhos. A lista fica só para REMOVER os já anexados do
+ * histórico (para o modelo não ecoá-los) e de qualquer resposta gerada.
+ */
+const CONSELHOS_LEGADOS = [
   "Conselho: jogue papéis e embalagens nas lixeiras e separe os recicláveis quando houver coleta seletiva.",
   "Conselho: mantenha mochila, cadernos e garrafa em ordem, sem papéis no chão nem restos de lanche nas mesas.",
   "Conselho: não rabisque carteiras, paredes ou portas e avise a equipe se derramar líquido ou quebrar algo.",
   "Conselho: cuide da higiene dos banheiros e mantenha pátios, refeitório e corredores livres de sujeira.",
 ] as const;
 
-/** Remove conselhos já anexados (ex.: do histórico enviado ao modelo, para não ecoarem). */
+/** Remove conselhos legados já anexados (histórico/resposta gerada). */
 export function removerConselhos(text: string): string {
-  return CONSELHOS_ESCOLA.reduce((reply, item) => reply.replaceAll(item, ""), text).replace(/\s+/g, " ").trim();
+  const semLegados = CONSELHOS_LEGADOS.reduce(
+    (reply, item) => reply.replaceAll(item, ""),
+    text,
+  );
+  // Também corta qualquer frase nova começando com "Conselho:" que o modelo
+  // possa gerar por conta própria.
+  return semLegados
+    .replace(/(^|\s)Conselho:[^.!?…]*[.!?…]?/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-export function respostaComConselho(
-  text: string,
-  respostaAnterior = "",
-  opcoes: { incluirConselho?: boolean } = {},
-): string {
-  const anterior = CONSELHOS_ESCOLA.findIndex((conselho) => respostaAnterior.includes(conselho));
-  const conselho = CONSELHOS_ESCOLA[(anterior + 1) % CONSELHOS_ESCOLA.length] ?? CONSELHOS_ESCOLA[0];
-  // Reapplying the finalizer must not accumulate reminders or truncate the new one.
+/**
+ * Finaliza a resposta exibida/falada: limpa, encurta para a voz e garante
+ * pontuação final — sem anexar conselho nenhum.
+ */
+export function finalizarResposta(text: string): string {
   const resposta = respostaCurta(cleanReply(removerConselhos(text)));
-  const pontuada = resposta && !/[.!?…]$/.test(resposta) ? `${resposta}.` : resposta;
-  // Saudações e respostas sociais não levam conselho escolar.
-  if (opcoes.incluirConselho === false) return pontuada;
-  return `${pontuada} ${conselho}`.trim();
+  return resposta && !/[.!?…]$/.test(resposta) ? `${resposta}.` : resposta;
 }

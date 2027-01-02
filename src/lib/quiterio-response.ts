@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { localQuiterioAnswer } from './quiterio-local';
 import { cleanReply } from './assistant-response';
 import { respostaConversaDireta } from './conversa-direta';
-import { removerConselhos, respostaComConselho } from './conselhos-escola';
+import { finalizarResposta, removerConselhos } from './conselhos-escola';
 import { classificarTema, montarInstrucoes, podeResponderLocalSemIA, type MensagemTema } from './prompt-quiterio';
 import { libraryContext, missionContext } from './quiterio-knowledge';
 import { contextoMariaQuiteria } from './maria-quiteria';
@@ -23,7 +23,7 @@ export function localThematicReply(messages: MensagemTema[], books: CatalogEntry
   if (!topic.missao && !topic.maria && !topic.projeto && !topic.biblioteca) return undefined;
   const previous = messages.slice(0, -1).map(m => removerConselhos(m.content)).join(' ');
   const answer = localQuiterioAnswer(question, books, [], previous);
-  return respostaComConselho(cleanReply(answer), messages.filter(m => m.role === 'assistant').at(-1)?.content ?? '');
+  return finalizarResposta(answer);
 }
 
 export function immediateReply(messages: MensagemTema[], books: CatalogEntry[]) {

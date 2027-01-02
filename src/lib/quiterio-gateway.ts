@@ -1,6 +1,5 @@
-import { cleanReply, failedResponse, type AssistantResult } from "./assistant-response";
-import { respostaCurta } from "./conversa-direta";
-import { removerConselhos, respostaComConselho } from "./conselhos-escola";
+import { failedResponse, type AssistantResult } from "./assistant-response";
+import { finalizarResposta, removerConselhos } from "./conselhos-escola";
 
 export type MensagemGateway = { role: "user" | "assistant"; content: string };
 
@@ -48,8 +47,8 @@ const CODIGOS_CONHECIDOS = new Set([
 ]);
 
 /**
- * Prepara o histórico para o modelo: remove os conselhos anexados às respostas
- * anteriores (para o modelo não ecoá-los) e trunca mensagens longas em vez de
+ * Prepara o histórico para o modelo: remove conselhos legados anexados às
+ * respostas anteriores (para o modelo não ecoá-los) e trunca mensagens longas em vez de
  * deixar a validação rejeitar a pergunta inteira.
  */
 export function normalizarMensagens(messages: MensagemGateway[]): {
@@ -293,11 +292,8 @@ export interface OpcoesRespostaGateway {
 export async function responderViaGateway(opcoes: OpcoesRespostaGateway): Promise<AssistantResult> {
   const { messages, truncada } = normalizarMensagens(opcoes.messages);
   const finalizar = (reply: string) => {
-    const comConselho = respostaComConselho(
-      respostaCurta(cleanReply(reply)),
-      opcoes.respostaAnterior ?? "",
-    );
-    return truncada ? `Li o começo da sua mensagem longa. ${comConselho}` : comConselho;
+    const finalizada = finalizarResposta(reply);
+    return truncada ? `Li o começo da sua mensagem longa. ${finalizada}` : finalizada;
   };
 
   const tentarFallback = async (codigo: string): Promise<AssistantResult> => {

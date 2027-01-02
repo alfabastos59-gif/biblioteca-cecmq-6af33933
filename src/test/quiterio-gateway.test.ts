@@ -105,6 +105,56 @@ describe('Quitério embutido — temas da casa e catálogo vivo enxuto', () => {
     expect(resposta).toContain('2 livros');
   });
 
+  it('empréstimo responde completo, com renovação e sem conselho de limpeza/organização', () => {
+    const resposta = immediateReply(
+      [{ role: 'user', content: 'Como faço para pegar um livro emprestado?' }],
+      [{ title: 'Livro de coleta', author: 'Autora', category: 'Ciências', availableCopies: 1, synopsis: 'pegar emprestado e coleta seletiva' }],
+    );
+    expect(resposta).toContain('Catálogo');
+    expect(resposta).toContain('Código do Aluno');
+    expect(resposta).toContain('2 livros');
+    expect(resposta).toContain('7 a 14 dias');
+    expect(resposta).toContain('Renovar +7 dias');
+    expect(resposta).toContain('Meu Histórico');
+    expect(resposta?.match(/2 livros/g)).toHaveLength(1);
+    expect(resposta).not.toMatch(/conselho|recicla|coleta seletiva|limpeza|organiza|arruma/i);
+  });
+
+  it('perguntas típicas da biblioteca não trazem conselho de limpeza/organização', () => {
+    const books = [
+      { title: 'Aventura real', author: 'Autora atual', category: 'Aventura', availableCopies: 1, synopsis: 'Uma aventura no campo' },
+      { title: 'Dom Casmurro', author: 'Machado de Assis', category: 'Romance', availableCopies: 2, synopsis: 'Bentinho e Capitu' },
+    ];
+    for (const pergunta of [
+      'tem o livro Dom Casmurro?',
+      'como renovo um livro?',
+      'Quem foi Maria Quitéria?',
+    ]) {
+      const resposta = immediateReply([{ role: 'user', content: pergunta }], books);
+      expect(resposta).toBeTruthy();
+      expect(resposta).not.toMatch(/conselho:|recicla|coleta seletiva|limpeza|arruma/i);
+    }
+    expect(immediateReply([{ role: 'user', content: 'tem o livro Dom Casmurro?' }], books)).toContain('Dom Casmurro');
+  });
+
+  it('resposta da IA não ganha conselho e conselho gerado é removido', async () => {
+    const gerar: GerarResposta = async () => ({
+      output_text: 'Foi um jornalista e humorista brasileiro. Conselho: jogue papéis e embalagens nas lixeiras e separe os recicláveis quando houver coleta seletiva.',
+    });
+    const resultado = await responderViaGateway({
+      gerar,
+      messages: perguntaGeral,
+      instructions: 'persona',
+      fallbackLocal: async () => undefined,
+    });
+    expect(resultado).toMatchObject({ status: 'ok', source: 'ai' });
+    if (resultado.status === 'ok') {
+      expect(resultado.reply).toContain('jornalista');
+      expect(resultado.reply).not.toMatch(/conselho|recicla|lixeira/i);
+    }
+    expect(quiterioInstructions(perguntaGeral, [])).toContain('sem dar conselhos de limpeza');
+  });
+
   it('acervo no prompt é filtrado e limitado, não os 5.000 livros', () => {
     const books = Array.from({ length: 500 }, (_, i) => ({
       title: i === 499 ? 'Aventura no Sertão' : `Livro ${i}`,
