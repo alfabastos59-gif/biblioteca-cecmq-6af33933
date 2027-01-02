@@ -54,3 +54,90 @@ describe('Link direto para a janela do autor', () => {
     expect(buildCatalogAuthor('Sem Livros', books)).toBeNull();
   });
 });
+
+describe('Ouvir Bio sempre presente na janela do autor', () => {
+  afterEach(() => localStorage.clear());
+
+  it('com biografia detalhada, fala a própria biografia', async () => {
+    const { authorBioSpeechText } = await import('@/features/authors/authorFunctions');
+    const author = { name: 'Autor Com Bio', bio: '  Nasceu e escreveu muito.  ' } as never;
+    expect(authorBioSpeechText(author, [])).toBe('Nasceu e escreveu muito.');
+  });
+
+  it('ficha sem biografia monta o texto com dados reais do acervo', async () => {
+    const { authorBioSpeechText } = await import('@/features/authors/authorFunctions');
+    const author = {
+      name: 'Ariano Suassuna',
+      period: '1927 – 2014',
+      role: 'Dramaturgo e Romancista',
+      bio: '',
+    } as never;
+    const books = [
+      {
+        id: '1',
+        title: 'A história do amor de Fernando e Isaura',
+        author: 'Ariano Suassuna',
+        category: 'Romance',
+        location: 'Estante 01 - Prateleira A',
+        availableCopies: 2,
+      },
+    ] as never[];
+    const text = authorBioSpeechText(author, books);
+    expect(text).toContain('Ariano Suassuna');
+    expect(text).toContain('1927 – 2014');
+    expect(text).toContain('A história do amor de Fernando e Isaura');
+    expect(text).toContain('Estante 01 - Prateleira A');
+    expect(text).toContain('Biografia detalhada em catalogação');
+  });
+
+  it('sem biografia e sem obras, ainda há frase real com o nome (nunca botão morto)', async () => {
+    const { authorBioSpeechText } = await import('@/features/authors/authorFunctions');
+    const text = authorBioSpeechText({ name: 'Machado de Assis', bio: '' } as never, []);
+    expect(text).toContain('Machado de Assis');
+    expect(text.length).toBeGreaterThan(20);
+  });
+
+  it('a janela mostra Ouvir Bio com e sem biografia detalhada, e clica falando o texto certo', async () => {
+    const React = await import('react');
+    const { render, screen, fireEvent, waitFor } = await import('@testing-library/react');
+    const { AuthorDetailDialog } = await import('@/features/authors/AuthorDetailDialog');
+    const spoken: string[] = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+      spoken.push(JSON.parse(String(init?.body)).text);
+      return { ok: false, status: 503, blob: async () => new Blob([]) } as Response;
+    }) as typeof fetch;
+    try {
+      const semBio = {
+        id: 'ariano',
+        name: 'Ariano Suassuna',
+        period: '1927 – 2014',
+        role: 'Dramaturgo e Romancista',
+        bio: '',
+        featuredQuote: '',
+        additionalQuotes: [],
+        active: true,
+      } as never;
+      const first = render(React.createElement(AuthorDetailDialog, { author: semBio, onClose: () => {} }));
+      const button = await screen.findByRole('button', { name: /Ouvir Bio/ });
+      fireEvent.click(button);
+      await waitFor(() => expect(spoken.length).toBeGreaterThan(0));
+      expect(spoken[0]).toContain('Ariano Suassuna');
+      expect(spoken[0]).toContain('Biografia detalhada em catalogação');
+      first.unmount();
+
+      const comBio = {
+        id: 'com-bio',
+        name: 'Autor Com Bio',
+        bio: 'Biografia detalhada deste autor.',
+        featuredQuote: '',
+        additionalQuotes: [],
+        active: true,
+      } as never;
+      render(React.createElement(AuthorDetailDialog, { author: comBio, onClose: () => {} }));
+      expect(await screen.findByRole('button', { name: /Ouvir Bio/ })).toBeTruthy();
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+});

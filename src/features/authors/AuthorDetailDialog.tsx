@@ -27,6 +27,7 @@ import { AuthorPortrait } from './AuthorPortrait';
 import { INITIAL_BOOKS } from '../../app/data/mockData';
 import { Book } from '../../app/types';
 import { FishSpeechPlayer } from '@/lib/fish-speech';
+import { authorBioSpeechText } from './authorFunctions';
 
 interface AuthorDetailDialogProps {
   author: Author | null;
@@ -240,31 +241,29 @@ export function AuthorDetailDialog({
                   {copiedBio ? 'Copiado!' : 'Copiar Bio'}
                 </Button>
 
-                {author.bio && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => handleSpeak(author.bio, 'bio')}
-                    className="gap-1.5 border-purple-700/50 text-slate-300 hover:text-white hover:bg-purple-900/40"
-                  >
-                    {speechTarget === 'bio' && speechPhase === 'loading' ? (
-                      <>
-                        <Loader2 className="size-4 text-amber-400 animate-spin" />
-                        <span>Carregando voz…</span>
-                      </>
-                    ) : speechTarget === 'bio' ? (
-                      <>
-                        <VolumeX className="size-4 text-rose-400 animate-pulse" />
-                        <span>Parar Voz</span>
-                      </>
-                    ) : (
-                      <>
-                        <Volume2 className="size-4 text-amber-400" />
-                        <span>Ouvir Bio</span>
-                      </>
-                    )}
-                  </Button>
-                )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleSpeak(authorBioSpeechText(author, libraryBooks), 'bio')}
+                  className="gap-1.5 border-purple-700/50 text-slate-300 hover:text-white hover:bg-purple-900/40"
+                >
+                  {speechTarget === 'bio' && speechPhase === 'loading' ? (
+                    <>
+                      <Loader2 className="size-4 text-amber-400 animate-spin" />
+                      <span>Carregando voz…</span>
+                    </>
+                  ) : speechTarget === 'bio' ? (
+                    <>
+                      <VolumeX className="size-4 text-rose-400 animate-pulse" />
+                      <span>Parar Voz</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="size-4 text-amber-400" />
+                      <span>Ouvir Bio</span>
+                    </>
+                  )}
+                </Button>
 
               </div>
             </div>

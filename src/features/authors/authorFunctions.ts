@@ -148,3 +148,47 @@ export function buildCatalogAuthor(name: string, books: Book[]): Author | null {
     active: true,
   };
 }
+
+/**
+ * Texto falado pelo "Ouvir Bio": sempre existe, para o botão aparecer na
+ * janela de todo autor. Com biografia detalhada cadastrada, fala ela;
+ * sem ela (ficha do banco com bio vazia), monta a apresentação só com
+ * dados reais já mostrados na janela — nome, período, função, obras no
+ * acervo com categoria/local/disponibilidade e o aviso de catalogação —
+ * sem inventar biografia. Sem obras, frase mínima real com o nome.
+ */
+export function authorBioSpeechText(author: Author, books: Book[] = []): string {
+  const bio = (author?.bio || '').trim();
+  if (bio) return bio;
+  const name = (author?.name || '').trim() || 'Autor do acervo';
+  const intro = [name, author?.period, author?.role, author?.tag]
+    .map((part) => (part || '').trim())
+    .filter(Boolean)
+    .join('. ');
+  const works = (books || []).filter((book) => book?.title);
+  if (works.length === 0) {
+    return `${intro}. Biografia detalhada em catalogação pela equipe da Biblioteca Maria Quitéria.`;
+  }
+  const titles = works
+    .map((book) => {
+      const details = [
+        book.category,
+        book.location,
+        typeof book.availableCopies === 'number'
+          ? book.availableCopies > 0
+            ? `${book.availableCopies} exemplar(es) disponível(is)`
+            : 'emprestado no momento'
+          : '',
+      ]
+        .map((part) => (part || '').toString().trim())
+        .filter(Boolean)
+        .join(', ');
+      return details ? `"${book.title}" (${details})` : `"${book.title}"`;
+    })
+    .join('; ');
+  return (
+    `${intro}. ` +
+    `${works.length === 1 ? 'Obra deste autor' : 'Obras deste autor'} na Biblioteca Maria Quitéria: ${titles}. ` +
+    'Biografia detalhada em catalogação pela equipe da biblioteca.'
+  );
+}
